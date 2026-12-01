@@ -295,6 +295,7 @@ function gNewTurn() {
 }
 function gNextTurn() {
   G.turnNo++;
+  if (!G.total) G.total = gTotal();
   if (G.turnNo >= G.total) { G.phase = "over"; gEvent("over", "Lîstik qediya!"); }
   else gNewTurn();
 }
