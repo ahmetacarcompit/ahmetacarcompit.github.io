@@ -300,7 +300,7 @@ function lev(a, b) {
     d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
 }
-const wordOf = (lvl, i) => WORDS[lvl][i][0];
+const wordOf = (lvl, i) => WORDS[i];
 
 /* =========================================================
    MOTOR (tenê li cem xwediyê odeyê)
@@ -315,7 +315,7 @@ function online() {
   return s;
 }
 function gDraw3() {
-  const n = WORDS[G.level].length, out = [];
+  const n = WORDS.length, out = [];
   while (out.length < 3) {
     if (!G.deck.length || G.deckPos >= G.deck.length) { G.deck = shuffle([...Array(n).keys()]); G.deckPos = 0; }
     const i = G.deck[G.deckPos++];
@@ -691,15 +691,13 @@ function renderCreate() {
     <h2 style="margin:0 0 4px">Odeyek nû</h2>
     <div class="panel stack">
       <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Rojda" value="${esc(store.get("tabu_name") || "")}"></div>
-      <div><label class="lb">Asta peyvan</label>${seg("level", [["hesan", "Hêsan"], ["navin", "Navîn"], ["dijwar", "Dijwar"]], form.level, "lv")}
-        <div class="hint" id="lvHint">${LV[form.level].d}</div></div>
       <div><label class="lb">Dema xêzkirinê</label>${seg("seconds", [[60, "60 ç"], [80, "80 ç"], [100, "100 ç"]], form.seconds)}</div>
       <div><label class="lb">Çend ger?</label>${seg("rounds", [[1, "1"], [2, "2"], [3, "3"]], form.rounds)}
         <div class="hint">Di her gerê de her kes carekê xêz dike.</div></div>
     </div>
     <div id="err"></div>
     <button class="btn green" id="mk">Odeyê çêke →</button>`;
-  bindSegs(k => { if (k === "level") $("#lvHint").textContent = LV[form.level].d; });
+  bindSegs();
   $("#back").onclick = renderHome;
   $("#mk").onclick = async () => {
     const name = $("#nm").value.replace(/[<>]/g, "").trim().slice(0, 16);
@@ -783,7 +781,7 @@ function renderLobby() {
       <div class="k">Koda odeyê</div>
       <div class="c" style="color:var(--green)">${esc(S.code)}</div>
       <div class="small">Vê kodê bide hevalên xwe</div>
-      <div class="chips"><span class="chip" style="color:${LV[S.level].c}">● ${LV[S.level].n}</span><span class="chip">${S.seconds} çirke</span><span class="chip">${S.rounds} ger</span></div>
+      <div class="chips"><span class="chip">🎨 1000 peyv</span><span class="chip">${S.seconds} çirke</span><span class="chip">${S.rounds} ger</span></div>
     </div>
     <button class="btn ghost" id="shr">📤 Parve bike</button>
     <div><label class="lb">Lîstikvan (${n}/10)</label><div class="slots">${S.players.map(p => `<div class="slot">${avatar(p)}<div class="nm">${esc(p.name)}${p.id === S.me ? ' <span class="small">(tu)</span>' : ""}</div>${p.id === S.host ? '<span class="tag">👑 Xwedî</span>' : ""}</div>`).join("")}</div></div>
@@ -798,7 +796,7 @@ function renderLobby() {
 }
 function metaline() {
   const n = Math.max(1, S.order.length), round = Math.min(S.rounds, Math.floor(S.turnNo / n) + 1);
-  return `<div class="meta"><span>Ger ${round}/${S.rounds}</span><span style="color:${LV[S.level].c}">● ${LV[S.level].n}</span></div>`;
+  return `<div class="meta"><span>Ger ${round}/${S.rounds}</span><span>🎨 Xêzbaz</span></div>`;
 }
 function renderChoose() {
   const t = S.turn, d = P(t.drawer);
@@ -907,7 +905,6 @@ function renderOver() {
       <div class="bar" style="height:${h[i]}px;background:${esc(p.color)}">${i + 1}</div></div>`; }).join("")}</div>
     <div class="list">${ranked.map((p, i) => `<div class="li"><b style="width:22px">${i + 1}.</b>${avatar(p, 30)}<span class="w">${esc(p.name)}${p.id === S.me ? ' <span class="small">(tu)</span>' : ""}</span><b>${p.score}</b></div>`).join("")}</div>
     ${isHost() ? `<div class="panel stack" style="margin-top:4px">
-        <div><label class="lb">Asta lîstika nû</label>${seg("level", [["hesan", "Hêsan"], ["navin", "Navîn"], ["dijwar", "Dijwar"]], S.level, "lv")}</div>
         <div><label class="lb">Dem</label>${seg("seconds", [[60, "60 ç"], [80, "80 ç"], [100, "100 ç"]], S.seconds)}</div>
       </div><button class="btn green" id="ag">🔁 Dîsa bilîze</button>` : `<p class="center small dots">Li benda xwediyê odeyê ye</p>`}
     <button class="back" id="lv" style="text-align:center">Derkeve</button>`;
@@ -929,7 +926,7 @@ $("#rulesBtn").onclick = () => {
 };
 
 /* ---------- destpêk ---------- */
-fetch("../tabu/peyv.json").then(r => r.json()).then(j => { WORDS = j; }).catch(() => {});
+fetch("peyv.json").then(r => r.json()).then(j => { WORDS = j; }).catch(() => {});
 renderHome();
 (async () => {
   for (let i = 0; i < 40 && typeof mqtt === "undefined"; i++) await sleep(250);
