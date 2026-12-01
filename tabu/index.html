@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1630">
+<title>Tabû — Lîstika Peyvan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b1630; --bg2:#251d42; --panel:#2e2552; --line:#43387a;
+  --ink:#fff7e8; --mute:#b9b0d8; --gold:#ffc23d; --red:#ff4d5e; --green:#2fd38a; --blue:#4da3ff;
+  --card:#fff7e8; --cardInk:#2a1f45;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:Rubik,system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 600px at 50% -200px,#3b2c74 0%,var(--bg) 60%) fixed,var(--bg);
+  min-height:100dvh;
+}
+button{font:inherit;cursor:pointer;border:0}
+input{font:inherit}
+.app{max-width:480px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+.hide{display:none!important}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:.5px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--gold);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:20px;transform:rotate(-8deg);box-shadow:0 4px 0 #c98a00}
+.iconbtn{background:var(--panel);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:18px;display:grid;place-items:center}
+
+/* hero */
+.hero{text-align:center;padding:28px 0 18px}
+.hero h1{font-size:64px;line-height:1;margin:0;font-weight:900;letter-spacing:2px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--mute);margin:10px 0 0;font-size:16px}
+.fan{position:relative;height:150px;margin:18px auto 6px;width:220px}
+.fan div{position:absolute;left:50%;top:10px;width:96px;height:132px;border-radius:14px;background:var(--card);color:var(--cardInk);
+  box-shadow:0 10px 25px #0006;display:flex;flex-direction:column;align-items:center;padding-top:12px;font-weight:900;font-size:14px;transform-origin:50% 120%}
+.fan div::before{content:"";width:70%;height:22px;border-radius:7px;background:var(--c);margin-bottom:10px}
+.fan div i{display:block;width:60%;height:6px;border-radius:3px;background:#d9cfe9;margin:5px 0}
+.fan div:nth-child(1){--c:var(--green);transform:translateX(-50%) rotate(-18deg)}
+.fan div:nth-child(2){--c:var(--gold);transform:translateX(-50%) rotate(0deg);z-index:2}
+.fan div:nth-child(3){--c:var(--red);transform:translateX(-50%) rotate(18deg)}
+
+.btn{display:block;width:100%;padding:17px 18px;border-radius:18px;font-weight:700;font-size:18px;color:var(--bg);background:var(--gold);box-shadow:0 5px 0 #c98a00;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a00}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 #1a1433}
+.btn.ghost:active{box-shadow:0 1px 0 #1a1433}
+.btn.green{background:var(--green);box-shadow:0 5px 0 #179a60}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 5px 0 #b72534}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 5px 0 #2369b8}
+.btn:disabled{opacity:.45;pointer-events:none}
+.stack{display:grid;gap:14px}
+
+.panel{background:var(--panel);border-radius:var(--r);padding:18px;border:1px solid var(--line)}
+label.lb{display:block;font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:500;text-transform:uppercase;letter-spacing:.8px}
+.field{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);font-size:18px;outline:none}
+.field:focus{border-color:var(--gold)}
+.code-in{text-transform:uppercase;letter-spacing:10px;text-align:center;font-weight:900;font-size:30px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--bg2);padding:5px;border-radius:14px}
+.seg button{padding:12px 4px;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px}
+.seg button.on{background:var(--gold);color:var(--bg)}
+.seg.lv button.on[data-v=hesan]{background:var(--green)}
+.seg.lv button.on[data-v=navin]{background:var(--gold)}
+.seg.lv button.on[data-v=dijwar]{background:var(--red);color:#fff}
+.hint{color:var(--mute);font-size:13px;margin-top:8px;min-height:1em}
+.back{background:none;color:var(--mute);padding:8px 0;font-size:15px;text-align:left}
+.err{background:#ff4d5e22;border:1px solid var(--red);color:#ffd0d5;padding:12px 14px;border-radius:12px;font-size:14px}
+
+/* lobby */
+.codebox{text-align:center;padding:22px 16px}
+.codebox .k{color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.codebox .c{font-size:56px;font-weight:900;letter-spacing:12px;color:var(--gold);margin:6px 0 2px;padding-left:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.chip{background:var(--bg2);color:var(--mute);font-size:13px;padding:6px 10px;border-radius:99px}
+.slots{display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--bg2)}
+.slot.empty{border:2px dashed var(--line);background:transparent;color:var(--mute)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1b1630;flex:none}
+.slot .nm{font-weight:700;flex:1}
+.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:var(--line);color:var(--ink);font-weight:700}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+
+/* game */
+.scorebar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.sc{flex:1;min-width:64px;background:var(--panel);border-radius:12px;padding:6px 8px;text-align:center;border-bottom:3px solid var(--c)}
+.sc .n{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .s{font-weight:900;font-size:18px}
+.sc.me .n{color:var(--ink);font-weight:700}
+.sc.act{background:#3e3270}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:4px 2px 10px}
+
+.role{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.role.d{background:#ffc23d22;color:var(--gold)}
+.role.w{background:#ff4d5e22;color:#ff8a95}
+.role.g{background:#2fd38a22;color:var(--green)}
+
+.timer{position:relative;height:14px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:6px}
+.timer i{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transform-origin:left;transition:width .25s linear}
+.timer.low i{background:var(--red)}
+.tnum{text-align:center;font-weight:900;font-size:38px;line-height:1;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.tnum.low{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+
+.card{background:var(--card);color:var(--cardInk);border-radius:26px;overflow:hidden;box-shadow:0 14px 40px #0008;animation:cardin .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cardin{from{transform:translateY(30px) rotate(-3deg) scale(.92);opacity:0}}
+.card .hd{background:var(--lvc,var(--gold));padding:18px 16px;text-align:center}
+.card .hd small{display:block;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;opacity:.7;color:#1b1630}
+.card .hd b{display:block;font-size:38px;font-weight:900;color:#1b1630;line-height:1.1;margin-top:4px;word-break:break-word}
+.card ul{list-style:none;margin:0;padding:12px 16px 18px}
+.card li{text-align:center;font-size:21px;font-weight:700;padding:7px 0;border-bottom:1px solid #e8dfef}
+.card li:last-child{border:0}
+.card li::before{content:"✕";color:var(--red);font-size:14px;margin-right:8px;vertical-align:2px}
+.card .ft{font-size:11px;text-align:center;color:#8a7fa8;padding-bottom:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.actions .wide{grid-column:1/-1}
+.bigtabu{font-size:34px;font-weight:900;padding:34px 10px;border-radius:26px;letter-spacing:3px}
+
+.guessbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 8px}
+.guessbox .big{font-size:30px;font-weight:900;margin:14px 0 6px}
+.guessbox p{color:var(--mute);margin:4px 0}
+.bubble{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:52px;font-weight:900;color:#1b1630;box-shadow:0 0 0 10px #ffffff10,0 0 0 22px #ffffff08;animation:breathe 2.4s infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 16px #ffffff14,0 0 0 32px #ffffff06}}
+.count{display:flex;gap:18px;justify-content:center;margin-top:18px}
+.count div{background:var(--panel);border-radius:14px;padding:10px 16px;min-width:84px}
+.count b{display:block;font-size:26px}
+.count small{color:var(--mute);font-size:12px}
+
+.list{display:grid;gap:6px}
+.li{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:10px 12px}
+.li .w{flex:1;font-weight:700}
+.li .r{font-size:12px;font-weight:700;padding:4px 8px;border-radius:99px}
+.r.rast{background:#2fd38a33;color:var(--green)} .r.tabu{background:#ff4d5e33;color:#ff8a95} .r.derbas{background:#ffffff1a;color:var(--mute)}
+
+/* sheet */
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .15s}
+.sheet .in{background:var(--bg2);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out;max-height:85dvh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:20px;text-align:center}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+.who{display:grid;gap:10px}
+.who button{display:flex;align-items:center;gap:12px;background:var(--panel);color:var(--ink);padding:14px;border-radius:16px;font-size:18px;font-weight:700}
+.rules{color:var(--mute);line-height:1.55;font-size:15px}
+.rules b{color:var(--ink)}
+.rules li{margin-bottom:8px}
+
+/* toast */
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:12px 20px;border-radius:99px;font-weight:700;z-index:30;box-shadow:0 10px 30px #0007;animation:drop .3s ease-out;max-width:92vw;text-align:center}
+.toast.rast{background:var(--green);color:#0d2a1d}
+.toast.tabu{background:var(--red);color:#fff;font-size:20px}
+.toast.derbas{background:#ffffff;color:#1b1630}
+.toast.info{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+@keyframes drop{from{transform:translate(-50%,-40px);opacity:0}}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:25;animation:flash .5s ease-out forwards}
+@keyframes flash{from{opacity:.55}to{opacity:0}}
+
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:44px 0 18px}
+.pod{flex:1;max-width:120px;text-align:center}
+.pod .bar{border-radius:14px 14px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-weight:900;font-size:26px;color:#1b1630}
+.pod .nm{font-weight:700;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pt{color:var(--mute);font-size:13px;margin-bottom:6px}
+.crown{font-size:34px;animation:bob 1.6s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.center{text-align:center}
+.spacer{flex:1}
+.small{font-size:13px;color:var(--mute)}
+.backtop{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:10px 18px 10px 14px;border-radius:99px;font-weight:700;font-size:16px;min-height:44px}
+.backtop span{color:var(--gold);font-size:20px;line-height:1}
+.backtop:active{transform:scale(.96)}
+.roles{display:grid;gap:10px;width:100%;margin-top:20px}
+.rc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:2px solid var(--rc);background:color-mix(in srgb,var(--rc) 16%,transparent);text-align:left}
+.rc .ic{font-size:30px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--rc);flex:none}
+.rc .lb2{font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--rc);text-transform:uppercase}
+.rc .who2{font-size:22px;font-weight:900;color:var(--ink);line-height:1.15}
+.rc.me2{box-shadow:0 0 0 3px var(--ink) inset}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <a class="brand" href="../" style="color:inherit;text-decoration:none"><div class="logo">T</div>Tabû</a>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="soundBtn" title="Deng">🔊</button>
+      <button class="iconbtn" id="rulesBtn" title="Rêzik">?</button>
+    </div>
+  </div>
+  <div id="view" class="stack" style="flex:1"></div>
+</div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+"use strict";
+const APP_URL = location.origin + location.pathname;
+const LV = {hesan:{n:"Hêsan",c:"var(--green)",d:"Peyvên rojane: heywan, xwarin, mal û malbat."},
+            navin:{n:"Navîn",c:"var(--gold)",d:"Çand, kevneşopî, hest û jiyana civakî."},
+            dijwar:{n:"Dijwar",c:"var(--red)",d:"Têgehên razber, wêje û dîrok — ji bo pisporan!"}};
+const PASS_LIMIT = {hesan: 3, navin: 3, dijwar: 4};
+const COLORS = ["#f59e0b", "#ef4444", "#10b981", "#3b82f6", "#a855f7"];
+const $ = s => document.querySelector(s);
+const view = $("#view");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+
+/* ---------- hilanîn (bi try/catch) ---------- */
+const store = {
+  get(k) { try { return sessionStorage.getItem(k) ?? localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch (e) {} }
+};
+let PID = store.get("tabu_pid");
+if (!PID) { PID = "p" + rid(4); store.set("tabu_pid", PID); }
+
+let WORDS = null;
+let ROOM = null;        // amade ye?
+let NET = null;         // girêdana MQTT
+let lastGAt = 0;        // dema dawî ya ku rewş ji xwedî hat
+const peersMap = {};    // xwedî: pid -> presence
+let sess = null;        // {code, name, host}
+let G = null;           // rewşa lîstikê (tenê li cem xwedî)
+let S = null;           // rewşa ku tê nîşandan
+let offset = 0, lastHnow = 0;
+let actN = 0;           // hejmara çalakiyên min
+let tickT = null, hostT = null, findT = null, lastEvent = null, lastBeep = -1, lastV = -1;
+let sound = store.get("tabu_sound") !== "0";
+let form = {size: 4, level: "hesan", seconds: 60, rounds: 2};
+let status = "";        // "finding" | "full" | "started" | "nohost"
+
+/* ---------- deng ---------- */
+let actx = null;
+function beep(f = 660, d = .12, type = "sine", vol = .15) {
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d);
+    o.start(); o.stop(actx.currentTime + d);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (e) {} };
+$("#soundBtn").onclick = () => { sound = !sound; store.set("tabu_sound", sound ? "1" : "0"); $("#soundBtn").textContent = sound ? "🔊" : "🔇"; if (sound) beep(880); };
+$("#soundBtn").textContent = sound ? "🔊" : "🔇";
+
+/* ---------- toast ---------- */
+function toast(text, type = "info") {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div");
+  t.className = "toast " + type; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+function flash(color) {
+  const f = document.createElement("div");
+  f.className = "flash"; f.style.background = color;
+  document.body.appendChild(f); setTimeout(() => f.remove(), 600);
+}
+
+/* =========================================================
+   MOTORA LÎSTIKÊ — tenê li ser telefona xwediyê odeyê dixebite
+   ========================================================= */
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gp = pid => G.players.find(p => p.id === pid);
+function gEvent(type, text) { G.event = {id: rid(3), type, text}; }
+function gDraw() {
+  const n = WORDS[G.level].length;
+  if (!G.deck.length || G.deckPos >= G.deck.length) { G.deck = shuffle([...Array(n).keys()]); G.deckPos = 0; }
+  G.turn.card = G.deck[G.deckPos++];
+  G.turn.cardId = rid(3);
+}
+function gNewTurn() {
+  const n = G.order.length, t = G.turnNo;
+  G.phase = "ready";
+  G.turn = {describer: G.order[t % n], watcher: G.order[(t + 1) % n], card: null, cardId: null, endsAt: 0, passes: 0, log: []};
+}
+function gNextTurn() {
+  G.turnNo++;
+  if (G.turnNo >= G.rounds * G.size) { G.phase = "over"; gEvent("over", "Lîstik qediya!"); }
+  else gNewTurn();
+}
+function gTick() {
+  if (G && G.phase === "turn" && Date.now() >= G.turn.endsAt) { G.phase = "review"; G.turn.card = null; G.turn.cardId = null; publish(); }
+}
+
+/* çalakiyekê bixebitîne; çewtî vedigere an null */
+function gAct(pid, a) {
+  const isHost = pid === G.host, t = G.turn;
+  switch (a.type) {
+  case "start":
+    if (!isHost || G.phase !== "lobby") return null;
+    if (G.players.length !== G.size) return "Hîn hemû lîstikvan ne hatine.";
+    G.order = shuffle(G.players.map(p => p.id));
+    G.deck = []; G.deckPos = 0; G.turnNo = 0;
+    G.players.forEach(p => p.score = 0);
+    gNewTurn(); gEvent("start", "Lîstik dest pê kir!");
+    return null;
+  case "begin":
+    if (G.phase !== "ready" || (pid !== t.describer && !isHost)) return null;
+    G.phase = "turn"; t.endsAt = Date.now() + G.seconds * 1000 + 600; gDraw();
+    return null;
+  case "correct": case "taboo": case "pass": {
+    if (G.phase !== "turn" || a.cardId !== t.cardId) return null;   // du caran nehesibîne
+    const word = WORDS[G.level][t.card][0], d = gp(t.describer);
+    if (a.type === "correct") {
+      if (pid !== t.describer) return null;
+      const g = gp(a.guesser);
+      if (!g || g.id === t.describer || g.id === t.watcher) return "Kî zanî? Hilbijêre.";
+      d.score++; g.score++;
+      t.log.push({w: word, r: "rast", by: g.id});
+      gEvent("rast", g.name + " zanî: " + word);
+    } else if (a.type === "taboo") {
+      if (pid !== t.watcher && pid !== t.describer) return null;
+      d.score--;
+      t.log.push({w: word, r: "tabu", by: pid});
+      gEvent("tabu", "TABÛ! " + word);
+    } else {
+      if (pid !== t.describer || t.passes >= PASS_LIMIT[G.level]) return null;
+      t.passes++;
+      t.log.push({w: word, r: "derbas", by: pid});
+      gEvent("derbas", "Derbas: " + word);
+    }
+    if (t.log.length > 25) t.log.shift();
+    gDraw();
+    return null;
+  }
+  case "stop":
+    if (G.phase === "turn" && (pid === t.describer || isHost)) { G.phase = "review"; t.card = null; t.cardId = null; }
+    return null;
+  case "next":
+    if (G.phase === "review" && (pid === t.describer || isHost)) gNextTurn();
+    return null;
+  case "skip":
+    if (isHost && G.phase === "ready") gNextTurn();
+    return null;
+  case "again":
+    if (!isHost || G.phase !== "over") return null;
+    G.players.forEach(p => p.score = 0);
+    shuffle(G.order); G.turnNo = 0; gNewTurn(); gEvent("start", "Lîstikek nû!");
+    return null;
+  case "settings":
+    if (!isHost || !["lobby", "over"].includes(G.phase)) return null;
+    if (LV[a.level] && a.level !== G.level) { G.level = a.level; G.deck = []; }
+    if ([45, 60, 90, 120].includes(+a.seconds)) G.seconds = +a.seconds;
+    return null;
+  }
+  return null;
+}
+
+/* rewşê ji her kesî re bişîne (bi presence) */
+function sendG() {
+  if (!NET || !G) return;
+  const g = {...G}; delete g.deck;
+  NET.pub("g", g, true);
+}
+function publish() {
+  if (!G) return;
+  G.v++;
+  G.hnow = Date.now();
+  try { store.set("tabu_game_" + G.code, JSON.stringify(G)); } catch (e) {}
+  sendG();
+  receive(G, true);
+}
+
+/* xwedî: guhertinên odeyê (kî hat, kî çû, çalakî) */
+function hostPeers(peers) {
+  if (!G) return;
+  let changed = false;
+  const here = new Set();
+  for (const p of peers) {
+    const pr = p.presence || {};
+    if (p.sameTab || typeof pr.pid !== "string" || pr.code !== G.code) continue;
+    const pid = pr.pid.slice(0, 20);
+    here.add(pid);
+    // tevlîbûn
+    if (G.phase === "lobby" && !gp(pid) && G.players.length < G.size && typeof pr.name === "string") {
+      let name = pr.name.replace(/[\x00-\x1F<>]/g, "").trim().slice(0, 16) || "Lîstikvan";
+      let base = name, k = 2;
+      while (G.players.some(x => x.name.toLowerCase() === name.toLowerCase())) name = base + " " + k++;
+      const used = G.players.map(x => x.color);
+      G.players.push({id: pid, name, score: 0, color: COLORS.find(c => !used.includes(c)) || COLORS[0]});
+      G.seen[pid] = (pr.act && typeof pr.act.n === "number") ? pr.act.n : 0;
+      gEvent("join", name + " tevlî bû");
+      changed = true;
+    }
+    // çalakî
+    const a = pr.act;
+    if (a && typeof a === "object" && typeof a.n === "number" && gp(pid) && a.n > (G.seen[pid] ?? 0)) {
+      G.seen[pid] = a.n;
+      const v0 = JSON.stringify(G);
+      gAct(pid, a);
+      if (JSON.stringify(G) !== v0) changed = true;
+    }
+  }
+  // di lobiyê de yê ku çû derxe
+  if (G.phase === "lobby" && Date.now() - joinedAt > 4000) {
+    const before = G.players.length;
+    const gone = G.players.filter(p => p.id !== G.host && !here.has(p.id));
+    if (gone.length) {
+      G.players = G.players.filter(p => p.id === G.host || here.has(p.id));
+      gEvent("leave", gone.map(p => p.name).join(", ") + " derket");
+    }
+    if (G.players.length !== before) changed = true;
+  }
+  if (changed) publish();
+}
+
+/* =========================================================
+   GIRÊDAN
+   ========================================================= */
+/* Brokerên MQTT ên giştî — her du jî bi hev re tên bikaranîn, ji bo ewlehiyê */
+const BROKERS = window.TABU_BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+
+function openNet(code) {
+  const base = "listikenkurdi/v1/tabu/" + code + "/";
+  const handlers = [];
+  const clients = [];
+  let up = 0;
+  const onMsg = (topic, buf) => {
+    const sub = topic.slice(base.length);
+    let data = null;
+    try { data = buf && buf.length ? JSON.parse(new TextDecoder().decode(buf)) : null; } catch (e) { return; }
+    for (const [pat, fn] of handlers) {
+      if (pat.endsWith("+") ? sub.startsWith(pat.slice(0, -1)) : sub === pat) fn(sub, data);
+    }
+  };
+  for (const url of BROKERS) {
+    try {
+      const c = mqtt.connect(url, {
+        clientId: "lk_" + PID + "_" + rid(3), clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 8000,
+        will: {topic: base + "p/" + PID, payload: new Uint8Array(0), retain: true, qos: 0}
+      });
+      c.on("connect", () => { up++; for (const [pat] of handlers) c.subscribe(base + pat); if (net.onUp) net.onUp(); });
+      c.on("close", () => {});
+      c.on("message", onMsg);
+      clients.push(c);
+    } catch (e) {}
+  }
+  const net = {
+    base,
+    connected: () => clients.some(c => c.connected),
+    sub(pat, fn) { handlers.push([pat, fn]); clients.forEach(c => c.connected && c.subscribe(base + pat)); },
+    pub(sub, obj, retain) {
+      const payload = obj == null ? "" : JSON.stringify(obj);
+      clients.forEach(c => { try { c.publish(base + sub, payload, {retain: !!retain, qos: 0}); } catch (e) {} });
+    },
+    async waitUp(ms = 10000) {
+      const t0 = Date.now();
+      while (!clients.some(c => c.connected) && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 150));
+      return clients.some(c => c.connected);
+    },
+    end() { clients.forEach(c => { try { c.end(true); } catch (e) {} }); }
+  };
+  return net;
+}
+
+let myPres = {};
+let joinedAt = 0;
+function presence(patch) {
+  Object.assign(myPres, patch);
+  if (NET) NET.pub("p/" + PID, myPres, true);
+}
+
+async function joinRoom(code) {
+  if (NET) { try { NET.end(); } catch (e) {} }
+  for (const k in peersMap) delete peersMap[k];
+  NET = openNet(code);
+  joinedAt = Date.now();
+  if (sess.host) {
+    NET.sub("p/+", (sub, data) => {
+      const pid = sub.slice(2);
+      if (pid === PID) return;
+      if (data) peersMap[pid] = data; else delete peersMap[pid];
+      hostPeers(Object.values(peersMap).map(p => ({presence: p, sameTab: false})));
+    });
+  } else {
+    NET.sub("g", (sub, g) => onHostState(g));
+  }
+  NET.onUp = () => { if (sess && !sess.host) presence({}); if (sess && sess.host) sendG(); };
+  const ok = await NET.waitUp(12000);
+  if (!ok) throw new Error("Girêdana înternetê çênebû. Dîsa biceribîne.");
+  myPres = {pid: PID, name: sess.name, code, act: null};
+  if (!sess.host) presence({});
+}
+
+function onHostState(g) {
+  if (!g || g.code !== sess.code) return;
+  lastGAt = Date.now();
+  if (g.hnow !== lastHnow) { lastHnow = g.hnow; offset = g.hnow - Date.now(); }
+  // rewşa kevn a odeyeke ku xwediyê wê çûye
+  if (Date.now() + offset - g.hnow > 20000 && !S) { status = "nohost"; renderWaiting(); return; }
+  if (g.v === lastV && status !== "nohost") return;
+  receive(g, false);
+}
+
+/* lîstikvan: ger xwedî ji 14 çirkeyan zêdetir deng nede */
+setInterval(() => {
+  if (!sess || sess.host || !S) return;
+  const stale = Date.now() - lastGAt > 14000;
+  if (stale && status !== "nohost") { status = "nohost"; render(); }
+}, 2000);
+
+function receive(g, local) {
+  if (local) offset = 0;
+  lastV = g.v;
+  const inGame = g.players.some(p => p.id === PID);
+  if (!inGame) {
+    status = g.phase !== "lobby" ? "started" : (g.players.length >= g.size ? "full" : "finding");
+    S = null; renderWaiting(); return;
+  }
+  status = "";
+  apply({...g, me: PID, totalTurns: g.rounds * g.size, passLimit: PASS_LIMIT[g.level]});
+}
+const serverNow = () => Date.now() + offset;
+
+/* çalakiyekê bike */
+function act(type, data = {}) {
+  if (!S) return;
+  if (sess.host) { const err = gAct(PID, {type, ...data}); if (err) toast(err, "info"); publish(); }
+  else if (NET) { actN = Math.max(actN + 1, Date.now() % 1e9); presence({act: {n: actN, type, ...data}}); }
+}
+
+/* =========================================================
+   NÎŞANDAN
+   ========================================================= */
+const P = id => S.players.find(p => p.id === id) || {name: "?", color: "#888", score: 0};
+const me = () => P(S.me);
+const isHost = () => S.me === S.host;
+const initial = n => esc((n || "?").trim().charAt(0).toUpperCase());
+const avatar = (p, size = 38) => `<div class="av" style="background:${esc(p.color)};width:${size}px;height:${size}px">${initial(p.name)}</div>`;
+
+function apply(st) {
+  const prevPhase = S ? S.phase : null;
+  S = st;
+  if (S.event && S.event.id !== lastEvent) {
+    if (lastEvent !== null) {
+      const e = S.event;
+      if (e.type === "rast") { toast("✓ " + e.text, "rast"); flash("var(--green)"); beep(880, .1); setTimeout(() => beep(1320, .15), 90); }
+      else if (e.type === "tabu") { toast("🚫 " + e.text, "tabu"); flash("var(--red)"); buzz([120, 60, 120]); beep(180, .35, "sawtooth", .2); }
+      else if (e.type === "derbas") { toast("↷ " + e.text, "derbas"); beep(440, .08); }
+      else if (e.type === "join" || e.type === "leave") { toast(e.text, "info"); beep(700, .08); }
+    }
+    lastEvent = S.event.id;
+  }
+  if (prevPhase !== S.phase) {
+    if (S.phase === "turn") { beep(523, .12); setTimeout(() => beep(784, .2), 120); buzz(80); }
+    if (S.phase === "review" && prevPhase === "turn") { beep(330, .4, "square", .12); buzz(300); }
+  }
+  render();
+}
+
+function render() {
+  clearInterval(tickT);
+  if (!sess) return renderHome();
+  if (!S) return renderWaiting();
+  ({lobby: renderLobby, ready: renderReady, turn: renderTurn, review: renderReview, over: renderOver}[S.phase] || renderHome)();
+  if (status === "nohost") {
+    const b = document.createElement("div");
+    b.className = "err"; b.style.marginTop = "6px";
+    b.textContent = "Xwediyê odeyê niha ne li vir e. Gava vegere, lîstik dewam dike.";
+    view.prepend(b);
+  }
+}
+
+function scorebar() {
+  const a = S.turn ? S.turn.describer : null;
+  return `<div class="scorebar">${S.order.map(P).map(p => `
+    <div class="sc ${p.id === S.me ? "me" : ""} ${p.id === a ? "act" : ""}" style="--c:${esc(p.color)}">
+      <div class="n">${p.id === a ? "🎤 " : ""}${esc(p.name)}</div><div class="s">${p.score}</div></div>`).join("")}</div>`;
+}
+function metaline() {
+  const round = Math.floor(S.turnNo / S.size) + 1;
+  return `<div class="meta"><span>Ger ${round}/${S.rounds} · Dor ${S.turnNo + 1}/${S.totalTurns}</span><span style="color:${LV[S.level].c}">● ${LV[S.level].n}</span></div>`;
+}
+function myRole() {
+  if (!S.turn) return null;
+  if (S.me === S.turn.describer) return "d";
+  if (S.me === S.turn.watcher) return "w";
+  return "g";
+}
+const roleBadge = r => ({
+  d: `<span class="role d">🎤 Tu vedibêjî</span>`,
+  w: `<span class="role w">👁️ Tu çavdêr î</span>`,
+  g: `<span class="role g">💡 Tu texmîn dikî</span>`
+})[r];
+
+function renderHome() {
+  view.innerHTML = `
+    <div class="hero">
+      <div class="fan"><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div></div>
+      <h1>TA<span>BÛ</span></h1>
+      <p>Lîstika peyvan a bi Kurmancî.<br>Peyvê bide zanîn — lê peyvên qedexe nebêje!</p>
+    </div>
+    <div class="spacer"></div>
+    <div id="err"></div>
+    <div class="stack">
+      <button class="btn" id="goCreate">✨ Odeyek nû çêke</button>
+      <button class="btn ghost" id="goJoin">🔑 Tevlî odeyê bibe</button>
+    </div>
+    <p class="center small">3, 4 an 5 heval · her kes li ser telefona xwe</p>`;
+  $("#goCreate").onclick = () => renderCreate();
+  $("#goJoin").onclick = () => renderJoin();
+  if (ROOM === false) {
+    const el = $("#err");
+    if (el) el.innerHTML = `<div class="err">Pergala lîstikê nehat barkirin. Girêdana înternetê kontrol bike.<br><button class="btn ghost" id="rt" style="margin-top:10px;padding:10px">↻ Dîsa biceribîne</button></div>`;
+    const rt = $("#rt"); if (rt) rt.onclick = () => location.reload();
+  }
+}
+
+function seg(name, opts, cur, cls = "") {
+  return `<div class="seg ${cls}" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(v) === String(cur) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+}
+function bindSegs(onChange) {
+  view.querySelectorAll("[data-seg]").forEach(s => s.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    s.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    const k = s.dataset.seg, v = b.dataset.v;
+    form[k] = isNaN(+v) ? v : +v;
+    onChange && onChange(k);
+    beep(600, .04);
+  });
+}
+function showErr(m) { const el = $("#err"); if (el) el.innerHTML = `<div class="err">${esc(m)}</div>`; }
+
+async function ready() {
+  for (let i = 0; i < 100 && (ROOM === null || !WORDS); i++) await new Promise(r => setTimeout(r, 250));
+  if (!WORDS) throw new Error("Lîsteya peyvan nehat barkirin.");
+  if (!ROOM) throw new Error("Pergala lîstikê nehat barkirin. Girêdana înternetê kontrol bike.");
+}
+
+function renderCreate() {
+  view.innerHTML = `
+    <button class="backtop" id="back"><span>←</span> Vegere</button>
+    <h2 style="margin:0 0 4px">Odeyek nû</h2>
+    <div class="panel stack">
+      <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Rojda" value="${esc(store.get("tabu_name") || "")}"></div>
+      <div><label class="lb">Hejmara lîstikvanan</label>${seg("size", [[3, "3 kes"], [4, "4 kes"], [5, "5 kes"]], form.size)}</div>
+      <div><label class="lb">Asta dijwariyê</label>${seg("level", [["hesan", "Hêsan"], ["navin", "Navîn"], ["dijwar", "Dijwar"]], form.level, "lv")}
+        <div class="hint" id="lvHint">${LV[form.level].d}</div></div>
+      <div><label class="lb">Dema her dorê</label>${seg("seconds", [[45, "45 ç"], [60, "60 ç"], [90, "90 ç"], [120, "120 ç"]], form.seconds)}</div>
+      <div><label class="lb">Çend ger?</label>${seg("rounds", [[1, "1"], [2, "2"], [3, "3"]], form.rounds)}
+        <div class="hint" id="rHint"></div></div>
+    </div>
+    <div id="err"></div>
+    <button class="btn" id="mk">Odeyê çêke →</button>`;
+  const rh = () => $("#rHint").textContent = `Her kes ${form.rounds} caran vedibêje · bi giştî ${form.rounds * form.size} dor`;
+  rh();
+  bindSegs(k => { if (k === "level") $("#lvHint").textContent = LV[form.level].d; rh(); });
+  $("#back").onclick = () => renderHome();
+  $("#mk").onclick = async () => {
+    const name = $("#nm").value.replace(/[<>]/g, "").trim().slice(0, 16);
+    if (!name) { $("#nm").focus(); return showErr("Navê xwe binivîse."); }
+    store.set("tabu_name", name);
+    $("#mk").disabled = true; $("#mk").textContent = "Tê çêkirin…";
+    try {
+      await ready();
+      const L = "ABCDEFGHJKLMNPRSTUVWXYZ";
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => L[b % L.length]).join("");
+      sess = {code, name, host: true}; store.set("tabu_sess", JSON.stringify(sess));
+      G = {code, v: 0, host: PID, size: form.size, level: form.level, seconds: form.seconds, rounds: form.rounds,
+           phase: "lobby", players: [{id: PID, name, score: 0, color: COLORS[0]}], order: [], turnNo: 0,
+           deck: [], deckPos: 0, turn: null, event: null, hnow: 0, seen: {}};
+      lastEvent = "";
+      await joinRoom(code);
+      startHostLoop();
+      publish();
+    } catch (e) { sess = null; G = null; showErr(e.message); $("#mk").disabled = false; $("#mk").textContent = "Odeyê çêke →"; }
+  };
+}
+
+function startHostLoop() {
+  clearInterval(hostT);
+  hostT = setInterval(() => {
+    gTick();
+    // her 4 çirkeyan saeta xwedî nû bike (ji bo demjimêrê)
+    if (G && Date.now() - G.hnow > 4000) { G.hnow = Date.now(); sendG(); }
+  }, 250);
+}
+
+function renderJoin(prefill = "") {
+  view.innerHTML = `
+    <button class="backtop" id="back"><span>←</span> Vegere</button>
+    <h2 style="margin:0 0 4px">Tevlî odeyê bibe</h2>
+    <div class="panel stack">
+      <div><label class="lb" for="cd">Koda odeyê</label><input class="field code-in" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" value="${esc(prefill)}"></div>
+      <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Baran" value="${esc(store.get("tabu_name") || "")}"></div>
+    </div>
+    <div id="err"></div>
+    <button class="btn" id="jn">Tevlî bibe →</button>`;
+  $("#back").onclick = () => renderHome();
+  $("#cd").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+  $("#jn").onclick = async () => {
+    const code = $("#cd").value.trim(), name = $("#nm").value.replace(/[<>]/g, "").trim().slice(0, 16);
+    if (code.length !== 4) return showErr("Koda odeyê 4 tîp e.");
+    if (!name) return showErr("Navê xwe binivîse.");
+    store.set("tabu_name", name);
+    $("#jn").disabled = true;
+    try {
+      await ready();
+      sess = {code, name, host: false}; store.set("tabu_sess", JSON.stringify(sess));
+      status = "finding"; S = null; lastEvent = null; lastV = -1;
+      await joinRoom(code);
+      renderWaiting();
+    } catch (e) { sess = null; showErr(e.message); $("#jn").disabled = false; }
+  };
+}
+
+function renderWaiting() {
+  clearTimeout(findT);
+  const msg = {
+    full: ["😕", "Ode tije ye", "Hemû cih hatine girtin."],
+    started: ["⏳", "Lîstik dest pê kiriye", "Ev lîstik bê te dest pê kir. Li benda lîstika din be an odeyek nû veke."],
+    nohost: ["🔌", "Ode nehat dîtin", "Kod rast e? Xwediyê odeyê divê rûpelê vekirî bihêle."]
+  }[status] || ["🔎", "Li odeyê digere", ""];
+  view.innerHTML = `
+    <div class="guessbox">
+      <div style="font-size:56px">${msg[0]}</div>
+      <div class="big ${status === "finding" ? "dots" : ""}">${msg[1]}</div>
+      <p>Koda odeyê: <b style="color:var(--gold);letter-spacing:3px">${esc(sess ? sess.code : "")}</b></p>
+      <p style="max-width:300px">${msg[2]}</p>
+    </div>
+    <button class="btn ghost" id="cx">← Vegere</button>`;
+  $("#cx").onclick = leaveAll;
+  if (status === "finding") findT = setTimeout(() => { if (!S && status === "finding") { status = "nohost"; renderWaiting(); } }, 9000);
+}
+
+async function leaveAll() {
+  clearInterval(hostT); clearTimeout(findT);
+  if (sess && sess.host && G) store.del("tabu_game_" + G.code);
+  try {
+    if (NET) { NET.pub("p/" + PID, null, true); if (sess && sess.host) NET.pub("g", null, true); setTimeout((n => () => n.end())(NET), 400); }
+  } catch (e) {}
+  NET = null; myPres = {}; G = null; S = null; sess = null; status = ""; store.del("tabu_sess");
+  renderHome();
+}
+
+function shareText() {
+  const link = APP_URL ? `\n${APP_URL}#${S.code}` : "";
+  return `${me().name} te vedixwîne lîstika Tabûyê! 🎴\nKoda odeyê: ${S.code}${link}`;
+}
+async function share() {
+  if (navigator.share) { try { await navigator.share({title: "Tabû", text: shareText()}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(shareText()); toast("Hate kopîkirin — niha parve bike ✓", "info"); }
+  catch (e) { toast("Kod: " + S.code, "info"); }
+}
+
+function renderLobby() {
+  const joined = S.players.length, full = joined === S.size;
+  const slots = [];
+  for (let i = 0; i < S.size; i++) {
+    const p = S.players[i];
+    slots.push(p ? `<div class="slot">${avatar(p)}<div class="nm">${esc(p.name)}${p.id === S.me ? ' <span class="small">(tu)</span>' : ""}</div>${p.id === S.host ? '<span class="tag">👑 Xwedî</span>' : ""}</div>`
+                 : `<div class="slot empty"><div class="av" style="background:transparent;border:2px dashed var(--line)"></div><div class="nm dots">Li bendê</div></div>`);
+  }
+  view.innerHTML = `
+    <div class="panel codebox">
+      <div class="k">Koda odeyê</div>
+      <div class="c">${esc(S.code)}</div>
+      <div class="small">Vê kodê bide hevalên xwe</div>
+      <div class="chips"><span class="chip">${S.size} kes</span><span class="chip" style="color:${LV[S.level].c}">● ${LV[S.level].n}</span><span class="chip">${S.seconds} çirke</span><span class="chip">${S.rounds} ger</span></div>
+    </div>
+    <button class="btn ghost" id="shr">📤 Parve bike</button>
+    <div><label class="lb">Lîstikvan (${joined}/${S.size})</label><div class="slots">${slots.join("")}</div></div>
+    <div class="spacer"></div>
+    ${isHost() ? `<button class="btn green" id="st" ${full ? "" : "disabled"}>${full ? "▶ Lîstikê dest pê bike" : `Li benda ${S.size - joined} kesên din…`}</button>
+                  <p class="center small">Heta ku lîstik biqede vê rûpelê vekirî bihêle.</p>`
+               : `<p class="center small dots">Li benda xwediyê odeyê ye ku dest pê bike</p>`}
+    <button class="back" id="lv" style="text-align:center">Ji odeyê derkeve</button>`;
+  $("#shr").onclick = share;
+  if ($("#st")) $("#st").onclick = () => act("start");
+  $("#lv").onclick = leaveAll;
+}
+
+function renderReady() {
+  const d = P(S.turn.describer), w = P(S.turn.watcher), r = myRole();
+  const guessers = S.order.filter(id => id !== d.id && id !== w.id).map(P);
+  const explain = {
+    d: `Peyvê ji hevalên xwe re vebêje, lê <b>peyvên qedexe</b> nebêje! Gava kesek zanî, bişkoka <b>Rast</b> bitikîne.`,
+    w: `Tu jî kartê dibînî. Eger ${esc(d.name)} peyveke qedexe bibêje, zû bişkoka <b>TABÛ</b> bitikîne!`,
+    g: `${esc(d.name)} dê peyvekê vebêje. Bi dengekî bilind texmîn bike!`
+  }[r];
+  view.innerHTML = `
+    ${scorebar()}${metaline()}
+    <div class="guessbox">
+      ${roleBadge(r)}
+      <div class="bubble" style="background:${esc(d.color)};margin-top:16px;width:76px;height:76px;font-size:34px">${initial(d.name)}</div>
+      <div class="big" style="margin-top:10px">${r === "d" ? "Dora te ye!" : `Dora ${esc(d.name)}`}</div>
+      <p style="max-width:320px">${explain}</p>
+      <div class="roles">
+        <div class="rc ${r === "d" ? "me2" : ""}" style="--rc:var(--gold)"><div class="ic">🎤</div><div><div class="lb2">Vegotker</div><div class="who2">${esc(d.name)}${r === "d" ? " (tu)" : ""}</div></div></div>
+        <div class="rc ${r === "w" ? "me2" : ""}" style="--rc:var(--red)"><div class="ic">👁️</div><div><div class="lb2">Çavdêr</div><div class="who2">${esc(w.name)}${r === "w" ? " (tu)" : ""}</div></div></div>
+        <div class="rc ${r === "g" ? "me2" : ""}" style="--rc:var(--green)"><div class="ic">💡</div><div><div class="lb2">Texmînker</div><div class="who2">${guessers.map(g => esc(g.name) + (g.id === S.me ? " (tu)" : "")).join(", ")}</div></div></div>
+      </div>
+    </div>
+    ${r === "d" ? `<button class="btn green" id="go">▶ Amade me — dest pê bike</button>`
+                : `<p class="center small dots">Li benda ${esc(d.name)} e</p>${isHost() ? `<button class="back" id="skip" style="text-align:center">${esc(d.name)} ne li vir e? Dorê derbas bike</button>` : ""}`}`;
+  if ($("#go")) $("#go").onclick = () => act("begin");
+  if ($("#skip")) $("#skip").onclick = e => {
+    if (e.target.dataset.sure) return act("skip");
+    e.target.dataset.sure = "1"; e.target.textContent = "Bawer î? Dîsa bitikîne"; e.target.style.color = "var(--red)";
+  };
+}
+
+function timerHTML() { return `<div class="timer" id="tbar"><i></i></div><div class="tnum" id="tnum">–</div>`; }
+function startTick() {
+  const total = S.seconds * 1000;
+  const upd = () => {
+    const left = Math.max(0, S.turn.endsAt - serverNow() - 600);
+    const sec = Math.ceil(left / 1000);
+    const n = $("#tnum"), b = $("#tbar");
+    if (!n) return;
+    n.textContent = sec;
+    b.querySelector("i").style.width = Math.min(100, left / total * 100) + "%";
+    const low = sec <= 10;
+    n.classList.toggle("low", low); b.classList.toggle("low", low);
+    if (sec <= 5 && sec > 0 && sec !== lastBeep) { lastBeep = sec; beep(sec === 1 ? 990 : 760, .09); }
+    if (left <= 0) clearInterval(tickT);
+  };
+  upd(); tickT = setInterval(upd, 200);
+}
+
+function cardHTML() {
+  const c = WORDS[S.level][S.turn.card];
+  return `<div class="card" style="--lvc:${LV[S.level].c}">
+    <div class="hd"><small>Peyv</small><b>${esc(c[0])}</b></div>
+    <ul>${c.slice(1).map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="ft">Peyvên qedexe</div></div>`;
+}
+
+function renderTurn() {
+  const r = myRole(), t = S.turn, d = P(t.describer);
+  if ((r === "d" || r === "w") && t.card == null) { view.innerHTML = `<p class="center small dots">Kart tê barkirin</p>`; return; }
+  const right = t.log.filter(l => l.r === "rast").length, tab = t.log.filter(l => l.r === "tabu").length;
+  const passLeft = S.passLimit - t.passes;
+  if (r === "d") {
+    view.innerHTML = `${timerHTML()}
+      ${cardHTML()}
+      <div class="actions">
+        <button class="btn ghost" id="ps" ${passLeft <= 0 ? "disabled" : ""}>↷ Derbas (${passLeft})</button>
+        <button class="btn red" id="tb">🚫 Tabû</button>
+        <button class="btn green wide" id="ok" style="font-size:22px;padding:20px">✓ Rast</button>
+      </div>
+      <div class="count"><div><small>Rast</small><b style="color:var(--green)">${right}</b></div><div><small>Tabû</small><b style="color:var(--red)">${tab}</b></div></div>`;
+    const cid = t.cardId;
+    $("#ps").onclick = () => act("pass", {cardId: cid});
+    $("#tb").onclick = () => act("taboo", {cardId: cid});
+    $("#ok").onclick = () => {
+      const gs = S.order.filter(id => id !== t.describer && id !== t.watcher);
+      if (gs.length === 1) return act("correct", {cardId: cid, guesser: gs[0]});
+      pickGuesser(gs, cid);
+    };
+  } else if (r === "w") {
+    view.innerHTML = `${timerHTML()}
+      <div class="center">${roleBadge("w")}</div>
+      ${cardHTML()}
+      <button class="btn red bigtabu" id="tb" style="margin-top:16px">TABÛ!</button>
+      <p class="center small">Eger ${esc(d.name)} peyveke qedexe bibêje, bitikîne.</p>`;
+    const cid = t.cardId;
+    $("#tb").onclick = () => act("taboo", {cardId: cid});
+  } else {
+    view.innerHTML = `${timerHTML()}
+      <div class="guessbox">
+        ${roleBadge("g")}
+        <div class="bubble" style="background:${esc(d.color)};margin-top:22px">🎤</div>
+        <div class="big">Texmîn bike!</div>
+        <p>${esc(d.name)} vedibêje — bi dengekî bilind bibêje.</p>
+        <div class="count"><div><small>Rast</small><b style="color:var(--green)">${right}</b></div><div><small>Tabû</small><b style="color:var(--red)">${tab}</b></div><div><small>Xala te</small><b>${me().score}</b></div></div>
+      </div>
+      ${scorebar()}`;
+  }
+  startTick();
+}
+
+function pickGuesser(ids, cid) {
+  const sh = document.createElement("div");
+  sh.className = "sheet";
+  sh.innerHTML = `<div class="in"><h3>Kî zanî? 🎉</h3><div class="who">${ids.map(P).map(p =>
+    `<button data-id="${esc(p.id)}">${avatar(p, 34)}${esc(p.name)}</button>`).join("")}</div>
+    <button class="back" style="width:100%;text-align:center;margin-top:10px" data-x>Betal bike</button></div>`;
+  sh.onclick = e => {
+    const b = e.target.closest("[data-id]");
+    if (b) { act("correct", {cardId: cid, guesser: b.dataset.id}); sh.remove(); }
+    else if (e.target === sh || e.target.closest("[data-x]")) sh.remove();
+  };
+  document.body.appendChild(sh);
+}
+
+function renderReview() {
+  document.querySelectorAll(".sheet").forEach(s => s.remove());
+  const t = S.turn, d = P(t.describer);
+  const net = t.log.reduce((a, l) => a + (l.r === "rast" ? 1 : l.r === "tabu" ? -1 : 0), 0);
+  const can = S.me === t.describer || isHost();
+  const last = S.turnNo + 1 >= S.totalTurns;
+  view.innerHTML = `
+    ${scorebar()}${metaline()}
+    <div class="center"><div style="font-size:46px">⏰</div><h2 style="margin:4px 0">Dem qediya!</h2>
+      <p class="small">${esc(d.name)} di vê dorê de <b style="color:${net >= 0 ? "var(--green)" : "var(--red)"}">${net >= 0 ? "+" : ""}${net}</b> xal girt</p></div>
+    <div class="list">${t.log.length ? t.log.map(l => `
+      <div class="li"><span class="w">${esc(l.w)}</span>
+      ${l.r === "rast" ? `<span class="small">${esc(P(l.by).name)}</span>` : ""}
+      <span class="r ${l.r}">${l.r === "rast" ? "✓ Rast" : l.r === "tabu" ? "✕ Tabû" : "↷ Derbas"}</span></div>`).join("")
+      : `<p class="center small">Di vê dorê de tu peyv nehat gotin.</p>`}</div>
+    <div class="spacer"></div>
+    ${can ? `<button class="btn" id="nx">${last ? "🏆 Encaman bibîne" : "Dora din →"}</button>`
+          : `<p class="center small dots">Li benda ${esc(d.name)} e</p>`}`;
+  if ($("#nx")) $("#nx").onclick = () => act("next");
+}
+
+function renderOver() {
+  document.querySelectorAll(".sheet").forEach(s => s.remove());
+  const ranked = [...S.players].sort((a, b) => b.score - a.score);
+  const top = ranked[0], tie = ranked.filter(p => p.score === top.score).length > 1;
+  const podOrder = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
+  const h = {0: 130, 1: 95, 2: 70};
+  view.innerHTML = `
+    <div class="center"><h2 style="margin:6px 0 0;font-size:30px">${tie ? "Wekhev! 🤝" : "Serketî!"}</h2>
+    <p class="small" style="margin:6px 0 0">${tie ? "Çend kes bi heman xalê ne" : esc(top.name) + " bû şampiyonê Tabûyê"}</p></div>
+    <div class="podium">${podOrder.map(p => { const i = ranked.indexOf(p); return `
+      <div class="pod">${i === 0 ? '<div class="crown">👑</div>' : ""}<div class="nm">${esc(p.name)}</div><div class="pt">${p.score} xal</div>
+      <div class="bar" style="height:${h[i]}px;background:${esc(p.color)}">${i + 1}</div></div>`; }).join("")}</div>
+    <div class="list">${ranked.map((p, i) => `<div class="li"><b style="width:22px">${i + 1}.</b>${avatar(p, 30)}<span class="w">${esc(p.name)}${p.id === S.me ? ' <span class="small">(tu)</span>' : ""}</span><b>${p.score}</b></div>`).join("")}</div>
+    ${isHost() ? `<div class="panel stack" style="margin-top:4px">
+        <div><label class="lb">Asta lîstika nû</label>${seg("level", [["hesan", "Hêsan"], ["navin", "Navîn"], ["dijwar", "Dijwar"]], S.level, "lv")}</div>
+        <div><label class="lb">Dem</label>${seg("seconds", [[45, "45 ç"], [60, "60 ç"], [90, "90 ç"], [120, "120 ç"]], S.seconds)}</div>
+      </div>
+      <button class="btn green" id="ag">🔁 Dîsa bilîze</button>`
+      : `<p class="center small dots">Li benda xwediyê odeyê ye</p>`}
+    <button class="back" id="lv" style="text-align:center">Derkeve</button>`;
+  if (isHost()) {
+    bindSegs(k => act("settings", {[k]: form[k]}));
+    $("#ag").onclick = () => act("again");
+  }
+  $("#lv").onclick = leaveAll;
+}
+
+/* ---------- rêzik ---------- */
+$("#rulesBtn").onclick = () => {
+  const sh = document.createElement("div");
+  sh.className = "sheet";
+  sh.innerHTML = `<div class="in"><h3>Rêzikên lîstikê</h3><ol class="rules">
+    <li>Her dorê kesek <b>vedibêje</b> 🎤, kesek <b>çavdêr</b> e 👁️, yên mayî <b>texmîn dikin</b> 💡.</li>
+    <li>Vegotker peyva li ser kartê bêyî <b>5 peyvên qedexe</b> vedibêje.</li>
+    <li>Ne destûr e: peyvên qedexe, perçeyên wan, îşaret, deng û wergera bi zimanekî din.</li>
+    <li>Gava kesek zanî: <b>texmînker +1</b>, <b>vegotker +1</b>.</li>
+    <li>Peyveke qedexe hat gotin? Çavdêr <b>TABÛ</b> dike: vegotker <b>−1</b>.</li>
+    <li><b>Derbas</b> xal nade û nastîne, lê hejmara wê sînorkirî ye.</li>
+    <li>Rol her dorê dizivirin. Piştî ku her kes vegot, ger diqede.</li>
+    <li>Xwediyê odeyê divê heta dawiyê rûpelê vekirî bihêle.</li>
+  </ol><button class="btn" data-x>Min fêm kir</button></div>`;
+  sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.remove(); };
+  document.body.appendChild(sh);
+};
+
+/* ---------- destpêk ---------- */
+fetch("peyv.json").then(r => r.json()).then(j => { WORDS = j; }).catch(() => {});
+renderHome();
+(async () => {
+  for (let i = 0; i < 40 && typeof mqtt === "undefined"; i++) await new Promise(r => setTimeout(r, 250));
+  ROOM = typeof mqtt !== "undefined";
+  if (!sess && !document.querySelector("#nm")) renderHome();
+  if (!ROOM) return;
+  const hash = (location.hash || "").replace("#", "").toUpperCase();
+  let saved = null;
+  try { saved = JSON.parse(store.get("tabu_sess") || "null"); } catch (e) {}
+  if (saved && saved.code && (!/^[A-Z]{4}$/.test(hash) || hash === saved.code)) {
+    for (let i = 0; i < 40 && !WORDS; i++) await new Promise(r => setTimeout(r, 250));
+    sess = saved;
+    if (sess.host) {
+      try { G = JSON.parse(store.get("tabu_game_" + sess.code) || "null"); } catch (e) { G = null; }
+      if (!G) { sess = null; store.del("tabu_sess"); renderHome(); return; }
+      lastEvent = G.event ? G.event.id : "";
+      try { await joinRoom(sess.code); startHostLoop(); publish(); } catch (e) { sess = null; renderHome(); }
+    } else {
+      status = "finding";
+      try { await joinRoom(sess.code); renderWaiting(); } catch (e) { sess = null; renderHome(); }
+    }
+    return;
+  }
+  if (/^[A-Z]{4}$/.test(hash)) renderJoin(hash);
+})();
+}
+</script>
+
+</body>
+</html>
