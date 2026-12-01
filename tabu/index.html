@@ -230,7 +230,8 @@ let offset = 0, lastHnow = 0;
 let actN = 0;           // hejmara çalakiyên min
 let tickT = null, hostT = null, findT = null, lastEvent = null, lastBeep = -1, lastV = -1;
 let sound = store.get("tabu_sound") !== "0";
-let form = {size: 4, level: "hesan", seconds: 60, rounds: 2};
+let form = {size: 4, level: "hesan", seconds: 60, rounds: 2, mode: "solo"};
+const TN = {A: {n: "Tîma Sor", c: "var(--red)"}, B: {n: "Tîma Şîn", c: "var(--blue)"}};
 let status = "";        // "finding" | "full" | "started" | "nohost"
 
 /* ---------- deng ---------- */
@@ -276,14 +277,25 @@ function gDraw() {
   G.turn.card = G.deck[G.deckPos++];
   G.turn.cardId = rid(3);
 }
+function gTotal() {
+  return G.mode === "team" ? G.rounds * 2 * Math.max(G.teams.A.length, G.teams.B.length) : G.rounds * G.size;
+}
 function gNewTurn() {
-  const n = G.order.length, t = G.turnNo;
+  const t = G.turnNo;
   G.phase = "ready";
-  G.turn = {describer: G.order[t % n], watcher: G.order[(t + 1) % n], card: null, cardId: null, endsAt: 0, passes: 0, log: []};
+  if (G.mode === "team") {
+    const side = t % 2 ? "B" : "A", other = side === "A" ? "B" : "A", i = Math.floor(t / 2);
+    const mine = G.teams[side], opp = G.teams[other];
+    G.turn = {describer: mine[i % mine.length], watcher: opp[i % opp.length], watchers: opp.slice(), team: side,
+              card: null, cardId: null, endsAt: 0, passes: 0, log: []};
+  } else {
+    const n = G.order.length, w = G.order[(t + 1) % n];
+    G.turn = {describer: G.order[t % n], watcher: w, watchers: [w], card: null, cardId: null, endsAt: 0, passes: 0, log: []};
+  }
 }
 function gNextTurn() {
   G.turnNo++;
-  if (G.turnNo >= G.rounds * G.size) { G.phase = "over"; gEvent("over", "Lîstik qediya!"); }
+  if (G.turnNo >= G.total) { G.phase = "over"; gEvent("over", "Lîstik qediya!"); }
   else gNewTurn();
 }
 function gTick() {
@@ -298,6 +310,11 @@ function gAct(pid, a) {
     if (!isHost || G.phase !== "lobby") return null;
     if (G.players.length !== G.size) return "Hîn hemû lîstikvan ne hatine.";
     G.order = shuffle(G.players.map(p => p.id));
+    if (G.mode === "team" && G.size >= 4) {
+      G.teams = {A: G.order.filter((_, i) => i % 2 === 0), B: G.order.filter((_, i) => i % 2 === 1)};
+      G.tscore = {A: 0, B: 0};
+    } else G.mode = "solo";
+    G.total = gTotal();
     G.deck = []; G.deckPos = 0; G.turnNo = 0;
     G.players.forEach(p => p.score = 0);
     gNewTurn(); gEvent("start", "Lîstik dest pê kir!");
@@ -311,14 +328,21 @@ function gAct(pid, a) {
     const word = WORDS[G.level][t.card][0], d = gp(t.describer);
     if (a.type === "correct") {
       if (pid !== t.describer) return null;
-      const g = gp(a.guesser);
-      if (!g || g.id === t.describer || g.id === t.watcher) return "Kî zanî? Hilbijêre.";
-      d.score++; g.score++;
-      t.log.push({w: word, r: "rast", by: g.id});
-      gEvent("rast", g.name + " zanî: " + word);
+      if (G.mode === "team") {
+        d.score++; G.tscore[t.team]++;
+        t.log.push({w: word, r: "rast", by: t.describer});
+        gEvent("rast", TN[t.team].n + " zanî: " + word);
+      } else {
+        const g = gp(a.guesser);
+        if (!g || g.id === t.describer || g.id === t.watcher) return "Kî zanî? Hilbijêre.";
+        d.score++; g.score++;
+        t.log.push({w: word, r: "rast", by: g.id});
+        gEvent("rast", g.name + " zanî: " + word);
+      }
     } else if (a.type === "taboo") {
-      if (pid !== t.watcher && pid !== t.describer) return null;
+      if (!(t.watchers || [t.watcher]).includes(pid) && pid !== t.describer) return null;
       d.score--;
+      if (G.mode === "team") G.tscore[t.team]--;
       t.log.push({w: word, r: "tabu", by: pid});
       gEvent("tabu", "TABÛ! " + word);
     } else {
@@ -343,12 +367,14 @@ function gAct(pid, a) {
   case "again":
     if (!isHost || G.phase !== "over") return null;
     G.players.forEach(p => p.score = 0);
-    shuffle(G.order); G.turnNo = 0; gNewTurn(); gEvent("start", "Lîstikek nû!");
+    if (G.mode === "team") G.tscore = {A: 0, B: 0}; else shuffle(G.order);
+    G.turnNo = 0; G.total = gTotal(); gNewTurn(); gEvent("start", "Lîstikek nû!");
     return null;
   case "settings":
     if (!isHost || !["lobby", "over"].includes(G.phase)) return null;
     if (LV[a.level] && a.level !== G.level) { G.level = a.level; G.deck = []; }
     if ([45, 60, 90, 120].includes(+a.seconds)) G.seconds = +a.seconds;
+    if (G.phase === "over") G.total = gTotal();
     return null;
   }
   return null;
@@ -516,7 +542,7 @@ function receive(g, local) {
     S = null; renderWaiting(); return;
   }
   status = "";
-  apply({...g, me: PID, totalTurns: g.rounds * g.size, passLimit: PASS_LIMIT[g.level]});
+  apply({...g, me: PID, totalTurns: g.total || g.rounds * g.size, passLimit: PASS_LIMIT[g.level]});
 }
 const serverNow = () => Date.now() + offset;
 
@@ -569,20 +595,31 @@ function render() {
   }
 }
 
+const isTeam = () => S && S.mode === "team" && S.teams;
+const myTeam = () => isTeam() ? (S.teams.A.includes(S.me) ? "A" : "B") : null;
+function teambar() {
+  const cur = S.turn ? S.turn.team : null;
+  return `<div class="scorebar">${["A", "B"].map(k => `
+    <div class="sc ${k === myTeam() ? "me" : ""} ${k === cur ? "act" : ""}" style="--c:${TN[k].c}">
+      <div class="n" style="color:${TN[k].c};font-weight:700">${k === cur ? "🎤 " : ""}${TN[k].n}${k === myTeam() ? " (tu)" : ""}</div>
+      <div class="s">${S.tscore[k]}</div>
+      <div class="n" style="font-size:11px">${S.teams[k].map(id => esc(P(id).name)).join(" · ")}</div></div>`).join("")}</div>`;
+}
 function scorebar() {
+  if (isTeam()) return teambar();
   const a = S.turn ? S.turn.describer : null;
   return `<div class="scorebar">${S.order.map(P).map(p => `
     <div class="sc ${p.id === S.me ? "me" : ""} ${p.id === a ? "act" : ""}" style="--c:${esc(p.color)}">
       <div class="n">${p.id === a ? "🎤 " : ""}${esc(p.name)}</div><div class="s">${p.score}</div></div>`).join("")}</div>`;
 }
 function metaline() {
-  const round = Math.floor(S.turnNo / S.size) + 1;
+  const round = Math.floor(S.turnNo / Math.max(1, S.totalTurns / S.rounds)) + 1;
   return `<div class="meta"><span>Ger ${round}/${S.rounds} · Dor ${S.turnNo + 1}/${S.totalTurns}</span><span style="color:${LV[S.level].c}">● ${LV[S.level].n}</span></div>`;
 }
 function myRole() {
   if (!S.turn) return null;
   if (S.me === S.turn.describer) return "d";
-  if (S.me === S.turn.watcher) return "w";
+  if ((S.turn.watchers || [S.turn.watcher]).includes(S.me)) return "w";
   return "g";
 }
 const roleBadge = r => ({
@@ -642,6 +679,8 @@ function renderCreate() {
     <div class="panel stack">
       <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Rojda" value="${esc(store.get("tabu_name") || "")}"></div>
       <div><label class="lb">Hejmara lîstikvanan</label>${seg("size", [[3, "3 kes"], [4, "4 kes"], [5, "5 kes"]], form.size)}</div>
+      <div><label class="lb">Awayê lîstikê</label>${seg("mode", [["solo", "👤 Her kes ji bo xwe"], ["team", "👥 Bi tîm"]], form.mode)}
+        <div class="hint" id="mdHint"></div></div>
       <div><label class="lb">Asta dijwariyê</label>${seg("level", [["hesan", "Hêsan"], ["navin", "Navîn"], ["dijwar", "Dijwar"]], form.level, "lv")}
         <div class="hint" id="lvHint">${LV[form.level].d}</div></div>
       <div><label class="lb">Dema her dorê</label>${seg("seconds", [[45, "45 ç"], [60, "60 ç"], [90, "90 ç"], [120, "120 ç"]], form.seconds)}</div>
@@ -650,7 +689,13 @@ function renderCreate() {
     </div>
     <div id="err"></div>
     <button class="btn" id="mk">Odeyê çêke →</button>`;
-  const rh = () => $("#rHint").textContent = `Her kes ${form.rounds} caran vedibêje · bi giştî ${form.rounds * form.size} dor`;
+  const rh = () => {
+    const team = form.mode === "team" && form.size >= 4;
+    $("#mdHint").textContent = form.mode === "team" && form.size < 4 ? "Ji bo tîman herî kêm 4 kes divê — 4 an 5 kes hilbijêre."
+      : team ? "Du tîm: Tîma Sor û Tîma Şîn. Hevalên tîmê texmîn dikin, tîma dijber çavdêr e." : "Her kes xalên xwe kom dike.";
+    $("#rHint").textContent = team ? `Her tîm ${form.rounds * Math.ceil(form.size / 2)} caran dilîze · bi giştî ${form.rounds * 2 * Math.ceil(form.size / 2)} dor`
+      : `Her kes ${form.rounds} caran vedibêje · bi giştî ${form.rounds * form.size} dor`;
+  };
   rh();
   bindSegs(k => { if (k === "level") $("#lvHint").textContent = LV[form.level].d; rh(); });
   $("#back").onclick = () => renderHome();
@@ -664,7 +709,7 @@ function renderCreate() {
       const L = "ABCDEFGHJKLMNPRSTUVWXYZ";
       const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => L[b % L.length]).join("");
       sess = {code, name, host: true}; store.set("tabu_sess", JSON.stringify(sess));
-      G = {code, v: 0, host: PID, size: form.size, level: form.level, seconds: form.seconds, rounds: form.rounds,
+      G = {code, v: 0, host: PID, size: form.size, level: form.level, seconds: form.seconds, rounds: form.rounds, mode: form.mode === "team" && form.size >= 4 ? "team" : "solo", total: 0,
            phase: "lobby", players: [{id: PID, name, score: 0, color: COLORS[0]}], order: [], turnNo: 0,
            deck: [], deckPos: 0, turn: null, event: null, hnow: 0, seen: {}};
       lastEvent = "";
@@ -764,7 +809,8 @@ function renderLobby() {
       <div class="k">Koda odeyê</div>
       <div class="c">${esc(S.code)}</div>
       <div class="small">Vê kodê bide hevalên xwe</div>
-      <div class="chips"><span class="chip">${S.size} kes</span><span class="chip" style="color:${LV[S.level].c}">● ${LV[S.level].n}</span><span class="chip">${S.seconds} çirke</span><span class="chip">${S.rounds} ger</span></div>
+      <div class="chips"><span class="chip">${S.size} kes</span><span class="chip" style="color:${LV[S.level].c}">● ${LV[S.level].n}</span><span class="chip">${S.seconds} çirke</span><span class="chip">${S.rounds} ger</span><span class="chip">${S.mode === "team" ? "👥 Bi tîm" : "👤 Her kes ji bo xwe"}</span></div>
+      ${S.mode === "team" ? `<div class="small" style="margin-top:8px">Tîm dê bi tesadufî werin çêkirin gava lîstik dest pê bike.</div>` : ""}
     </div>
     <button class="btn ghost" id="shr">📤 Parve bike</button>
     <div><label class="lb">Lîstikvan (${joined}/${S.size})</label><div class="slots">${slots.join("")}</div></div>
@@ -779,12 +825,17 @@ function renderLobby() {
 }
 
 function renderReady() {
-  const d = P(S.turn.describer), w = P(S.turn.watcher), r = myRole();
-  const guessers = S.order.filter(id => id !== d.id && id !== w.id).map(P);
+  const d = P(S.turn.describer), r = myRole(), team = isTeam();
+  const wIds = S.turn.watchers || [S.turn.watcher];
+  const w = {name: wIds.map(id => P(id).name).join(", ")};
+  const guessers = S.order.filter(id => id !== d.id && !wIds.includes(id)).map(P);
   const explain = {
-    d: `Peyvê ji hevalên xwe re vebêje, lê <b>peyvên qedexe</b> nebêje! Gava kesek zanî, bişkoka <b>Rast</b> bitikîne.`,
-    w: `Tu jî kartê dibînî. Eger ${esc(d.name)} peyveke qedexe bibêje, zû bişkoka <b>TABÛ</b> bitikîne!`,
-    g: `${esc(d.name)} dê peyvekê vebêje. Bi dengekî bilind texmîn bike!`
+    d: team ? `Peyvê ji hevalên tîma xwe re vebêje, lê <b>peyvên qedexe</b> nebêje! Gava zanîn, <b>Rast</b> bitikîne.`
+            : `Peyvê ji hevalên xwe re vebêje, lê <b>peyvên qedexe</b> nebêje! Gava kesek zanî, bişkoka <b>Rast</b> bitikîne.`,
+    w: team ? `Dora tîma dijber e. Tu jî kartê dibînî — eger ${esc(d.name)} peyveke qedexe bibêje, <b>TABÛ</b> bitikîne!`
+            : `Tu jî kartê dibînî. Eger ${esc(d.name)} peyveke qedexe bibêje, zû bişkoka <b>TABÛ</b> bitikîne!`,
+    g: team ? `Hevalê tîma te ${esc(d.name)} vedibêje. Bi dengekî bilind texmîn bike!`
+            : `${esc(d.name)} dê peyvekê vebêje. Bi dengekî bilind texmîn bike!`
   }[r];
   view.innerHTML = `
     ${scorebar()}${metaline()}
@@ -792,11 +843,12 @@ function renderReady() {
       ${roleBadge(r)}
       <div class="bubble" style="background:${esc(d.color)};margin-top:16px;width:76px;height:76px;font-size:34px">${initial(d.name)}</div>
       <div class="big" style="margin-top:10px">${r === "d" ? "Dora te ye!" : `Dora ${esc(d.name)}`}</div>
+      ${team ? `<div style="color:${TN[S.turn.team].c};font-weight:900;margin-top:2px">${TN[S.turn.team].n}</div>` : ""}
       <p style="max-width:320px">${explain}</p>
       <div class="roles">
         <div class="rc ${r === "d" ? "me2" : ""}" style="--rc:var(--gold)"><div class="ic">🎤</div><div><div class="lb2">Vegotker</div><div class="who2">${esc(d.name)}${r === "d" ? " (tu)" : ""}</div></div></div>
-        <div class="rc ${r === "w" ? "me2" : ""}" style="--rc:var(--red)"><div class="ic">👁️</div><div><div class="lb2">Çavdêr</div><div class="who2">${esc(w.name)}${r === "w" ? " (tu)" : ""}</div></div></div>
-        <div class="rc ${r === "g" ? "me2" : ""}" style="--rc:var(--green)"><div class="ic">💡</div><div><div class="lb2">Texmînker</div><div class="who2">${guessers.map(g => esc(g.name) + (g.id === S.me ? " (tu)" : "")).join(", ")}</div></div></div>
+        <div class="rc ${r === "w" ? "me2" : ""}" style="--rc:var(--red)"><div class="ic">👁️</div><div><div class="lb2">Çavdêr${team ? " · " + TN[S.turn.team === "A" ? "B" : "A"].n : ""}</div><div class="who2">${esc(w.name)}${r === "w" ? " (tu)" : ""}</div></div></div>
+        <div class="rc ${r === "g" ? "me2" : ""}" style="--rc:var(--green)"><div class="ic">💡</div><div><div class="lb2">Texmînker${team ? " · " + TN[S.turn.team].n : ""}</div><div class="who2">${guessers.map(g => esc(g.name) + (g.id === S.me ? " (tu)" : "")).join(", ")}</div></div></div>
       </div>
     </div>
     ${r === "d" ? `<button class="btn green" id="go">▶ Amade me — dest pê bike</button>`
@@ -852,6 +904,7 @@ function renderTurn() {
     $("#ps").onclick = () => act("pass", {cardId: cid});
     $("#tb").onclick = () => act("taboo", {cardId: cid});
     $("#ok").onclick = () => {
+      if (isTeam()) return act("correct", {cardId: cid});
       const gs = S.order.filter(id => id !== t.describer && id !== t.watcher);
       if (gs.length === 1) return act("correct", {cardId: cid, guesser: gs[0]});
       pickGuesser(gs, cid);
@@ -871,7 +924,7 @@ function renderTurn() {
         <div class="bubble" style="background:${esc(d.color)};margin-top:22px">🎤</div>
         <div class="big">Texmîn bike!</div>
         <p>${esc(d.name)} vedibêje — bi dengekî bilind bibêje.</p>
-        <div class="count"><div><small>Rast</small><b style="color:var(--green)">${right}</b></div><div><small>Tabû</small><b style="color:var(--red)">${tab}</b></div><div><small>Xala te</small><b>${me().score}</b></div></div>
+        <div class="count"><div><small>Rast</small><b style="color:var(--green)">${right}</b></div><div><small>Tabû</small><b style="color:var(--red)">${tab}</b></div>${isTeam() ? `<div><small>Tîma te</small><b>${S.tscore[myTeam()]}</b></div>` : `<div><small>Xala te</small><b>${me().score}</b></div>`}</div>
       </div>
       ${scorebar()}`;
   }
@@ -901,10 +954,10 @@ function renderReview() {
   view.innerHTML = `
     ${scorebar()}${metaline()}
     <div class="center"><div style="font-size:46px">⏰</div><h2 style="margin:4px 0">Dem qediya!</h2>
-      <p class="small">${esc(d.name)} di vê dorê de <b style="color:${net >= 0 ? "var(--green)" : "var(--red)"}">${net >= 0 ? "+" : ""}${net}</b> xal girt</p></div>
+      <p class="small">${isTeam() ? `<span style="color:${TN[t.team].c};font-weight:700">${TN[t.team].n}</span>` : esc(d.name)} di vê dorê de <b style="color:${net >= 0 ? "var(--green)" : "var(--red)"}">${net >= 0 ? "+" : ""}${net}</b> xal girt</p></div>
     <div class="list">${t.log.length ? t.log.map(l => `
       <div class="li"><span class="w">${esc(l.w)}</span>
-      ${l.r === "rast" ? `<span class="small">${esc(P(l.by).name)}</span>` : ""}
+      ${l.r === "rast" && !isTeam() ? `<span class="small">${esc(P(l.by).name)}</span>` : ""}
       <span class="r ${l.r}">${l.r === "rast" ? "✓ Rast" : l.r === "tabu" ? "✕ Tabû" : "↷ Derbas"}</span></div>`).join("")
       : `<p class="center small">Di vê dorê de tu peyv nehat gotin.</p>`}</div>
     <div class="spacer"></div>
@@ -913,8 +966,28 @@ function renderReview() {
   if ($("#nx")) $("#nx").onclick = () => act("next");
 }
 
+function renderOverTeam() {
+  const a = S.tscore.A, b = S.tscore.B, win = a === b ? null : (a > b ? "A" : "B");
+  view.innerHTML = `
+    <div class="center"><h2 style="margin:6px 0 0;font-size:30px">${win ? "Serketî!" : "Wekhev! 🤝"}</h2>
+    <p class="small" style="margin:6px 0 0">${win ? `<b style="color:${TN[win].c}">${TN[win].n}</b> qezenc kir${win === myTeam() ? " — pîroz be! 🎉" : ""}` : "Her du tîm bi heman xalê ne"}</p></div>
+    <div class="podium">${["A", "B"].map(k => `
+      <div class="pod">${k === win ? '<div class="crown">👑</div>' : ""}<div class="nm" style="color:${TN[k].c}">${TN[k].n}</div><div class="pt">${S.tscore[k]} xal</div>
+      <div class="bar" style="height:${k === win || !win ? 130 : 85}px;background:${TN[k].c}">${S.tscore[k]}</div></div>`).join("")}</div>
+    <div class="list">${["A", "B"].map(k => `<div class="li"><b style="color:${TN[k].c};width:90px">${TN[k].n}</b><span class="w">${S.teams[k].map(id => esc(P(id).name) + (id === S.me ? " (tu)" : "")).join(", ")}</span><b>${S.tscore[k]}</b></div>`).join("")}</div>
+    ${isHost() ? `<div class="panel stack" style="margin-top:4px">
+        <div><label class="lb">Asta lîstika nû</label>${seg("level", [["hesan", "Hêsan"], ["navin", "Navîn"], ["dijwar", "Dijwar"]], S.level, "lv")}</div>
+        <div><label class="lb">Dem</label>${seg("seconds", [[45, "45 ç"], [60, "60 ç"], [90, "90 ç"], [120, "120 ç"]], S.seconds)}</div>
+      </div>
+      <button class="btn green" id="ag">🔁 Dîsa bilîze</button>`
+      : `<p class="center small dots">Li benda xwediyê odeyê ye</p>`}
+    <button class="back" id="lv" style="text-align:center">Derkeve</button>`;
+  if (isHost()) { bindSegs(k => act("settings", {[k]: form[k]})); $("#ag").onclick = () => act("again"); }
+  $("#lv").onclick = leaveAll;
+}
 function renderOver() {
   document.querySelectorAll(".sheet").forEach(s => s.remove());
+  if (isTeam()) return renderOverTeam();
   const ranked = [...S.players].sort((a, b) => b.score - a.score);
   const top = ranked[0], tie = ranked.filter(p => p.score === top.score).length > 1;
   const podOrder = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
@@ -952,6 +1025,7 @@ $("#rulesBtn").onclick = () => {
     <li>Peyveke qedexe hat gotin? Çavdêr <b>TABÛ</b> dike: vegotker <b>−1</b>.</li>
     <li><b>Derbas</b> xal nade û nastîne, lê hejmara wê sînorkirî ye.</li>
     <li>Rol her dorê dizivirin. Piştî ku her kes vegot, ger diqede.</li>
+    <li><b>Bi tîm:</b> du tîm in. Hevalên tîmê texmîn dikin, tîma dijber kartê dibîne û TABÛ dike. Rast: tîm +1, Tabû: tîm −1.</li>
     <li>Xwediyê odeyê divê heta dawiyê rûpelê vekirî bihêle.</li>
   </ol><button class="btn" data-x>Min fêm kir</button></div>`;
   sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.remove(); };
