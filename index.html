@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1630">
+<meta name="description" content="Lîstikên civakî bi Kurmancî — bi hevalên xwe re bilîze, her kes li ser telefona xwe.">
+<meta property="og:title" content="Lîstikên Kurdî">
+<meta property="og:description" content="Lîstikên civakî bi Kurmancî. Tabû: peyvê bide zanîn, lê peyvên qedexe nebêje!">
+<title>Lîstikên Kurdî</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1630;--bg2:#251d42;--panel:#2e2552;--line:#43387a;--ink:#fff7e8;--mute:#b9b0d8;--gold:#ffc23d;--red:#ff4d5e;--green:#2fd38a;--card:#fff7e8;--cardInk:#2a1f45}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);min-height:100dvh;
+  background:radial-gradient(1200px 600px at 50% -200px,#3b2c74 0%,var(--bg) 60%) fixed,var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--gold);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:22px;transform:rotate(-8deg);box-shadow:0 4px 0 #c98a00}
+header b{font-size:22px;font-weight:900;letter-spacing:.3px}
+h1{font-size:clamp(40px,11vw,60px);line-height:1;margin:38px 0 10px;font-weight:900}
+h1 span{color:var(--gold)}
+.lead{color:var(--mute);font-size:17px;line-height:1.5;margin:0 0 28px;max-width:30em}
+.game{display:block;text-decoration:none;color:var(--cardInk);background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 14px 40px #0008;transition:transform .15s}
+.game:active{transform:scale(.98)}
+.game .top{background:var(--gold);padding:22px 20px 18px;position:relative;overflow:hidden}
+.game .top h2{margin:0;font-size:44px;font-weight:900;color:#1b1630;letter-spacing:2px}
+.game .top p{margin:4px 0 0;font-weight:700;color:#1b1630;opacity:.75}
+.game .mini{position:absolute;right:16px;top:14px;display:flex}
+.game .mini i{width:46px;height:62px;border-radius:9px;background:#fff7e8;box-shadow:0 6px 14px #0003;margin-left:-18px;display:block}
+.game .mini i:nth-child(1){transform:rotate(-14deg);border-top:12px solid var(--green)}
+.game .mini i:nth-child(2){transform:rotate(0);border-top:12px solid var(--red);margin-top:-6px}
+.game .mini i:nth-child(3){transform:rotate(14deg);border-top:12px solid #3b82f6}
+.game .body{padding:16px 20px 20px}
+.game ul{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px}
+.game li{background:#efe6f5;border-radius:99px;padding:6px 11px;font-size:14px;font-weight:700}
+.play{display:block;text-align:center;background:var(--green);color:#0d2a1d;font-weight:900;font-size:19px;padding:16px;border-radius:16px;box-shadow:0 5px 0 #179a60}
+.soon{margin-top:18px;border:2px dashed var(--line);border-radius:20px;padding:18px;color:var(--mute);text-align:center;font-size:15px}
+footer{margin-top:34px;color:var(--mute);font-size:13px;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">L</div><b>Lîstikên Kurdî</b></header>
+
+  <h1>Bi hevalan re,<br><span>bi Kurmancî</span> bilîze.</h1>
+  <p class="lead">Lîstikên civakî yên bi kurdî. Odeyekê veke, kodê bide hevalên xwe — her kes li ser telefona xwe tevlî dibe. Ne hesab, ne sazkirin.</p>
+
+  <a class="game" href="tabu/">
+    <div class="top">
+      <div class="mini"><i></i><i></i><i></i></div>
+      <h2>TABÛ</h2>
+      <p>Peyvê bide zanîn — lê peyvên qedexe nebêje!</p>
+    </div>
+    <div class="body">
+      <ul><li>👥 3 · 4 · 5 kes</li><li>📱 Her kes li ser telefona xwe</li><li>🎯 Hêsan · Navîn · Dijwar</li><li>🃏 150 kart</li></ul>
+      <span class="play">▶ Bilîze</span>
+    </div>
+  </a>
+
+  <div class="soon">Lîstikên nû di rê de ne ✨</div>
+
+  <footer>Lîstikên Kurdî · Ahmet Acar</footer>
+</div>
+</body>
+</html>
