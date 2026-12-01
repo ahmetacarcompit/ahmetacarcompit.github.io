@@ -262,7 +262,7 @@ let status = "";
 const peersMap = {};
 let myPres = {};
 let sound = store.get("tabu_sound") !== "0";
-let form = {level: "hesan", seconds: 80, rounds: 2};
+let form = {level: "hesan", seconds: 50, rounds: 2};
 
 /* ---------- deng ---------- */
 let actx = null;
@@ -405,7 +405,7 @@ function gAct(pid, a) {
   case "settings":
     if (!isHost || !["lobby", "over"].includes(G.phase)) return;
     if (LV[a.level] && a.level !== G.level) { G.level = a.level; G.deck = []; }
-    if ([60, 80, 100].includes(+a.seconds)) G.seconds = +a.seconds;
+    if ([40, 50, 60].includes(+a.seconds)) G.seconds = +a.seconds;
     return;
   }
 }
@@ -691,7 +691,7 @@ function renderCreate() {
     <h2 style="margin:0 0 4px">Odeyek nû</h2>
     <div class="panel stack">
       <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Rojda" value="${esc(store.get("tabu_name") || "")}"></div>
-      <div><label class="lb">Dema xêzkirinê</label>${seg("seconds", [[60, "60 ç"], [80, "80 ç"], [100, "100 ç"]], form.seconds)}</div>
+      <div><label class="lb">Dema xêzkirinê</label>${seg("seconds", [[40, "40 ç"], [50, "50 ç"], [60, "60 ç"]], form.seconds)}</div>
       <div><label class="lb">Çend ger?</label>${seg("rounds", [[1, "1"], [2, "2"], [3, "3"]], form.rounds)}
         <div class="hint">Di her gerê de her kes carekê xêz dike.</div></div>
     </div>
@@ -905,7 +905,7 @@ function renderOver() {
       <div class="bar" style="height:${h[i]}px;background:${esc(p.color)}">${i + 1}</div></div>`; }).join("")}</div>
     <div class="list">${ranked.map((p, i) => `<div class="li"><b style="width:22px">${i + 1}.</b>${avatar(p, 30)}<span class="w">${esc(p.name)}${p.id === S.me ? ' <span class="small">(tu)</span>' : ""}</span><b>${p.score}</b></div>`).join("")}</div>
     ${isHost() ? `<div class="panel stack" style="margin-top:4px">
-        <div><label class="lb">Dem</label>${seg("seconds", [[60, "60 ç"], [80, "80 ç"], [100, "100 ç"]], S.seconds)}</div>
+        <div><label class="lb">Dem</label>${seg("seconds", [[40, "40 ç"], [50, "50 ç"], [60, "60 ç"]], S.seconds)}</div>
       </div><button class="btn green" id="ag">🔁 Dîsa bilîze</button>` : `<p class="center small dots">Li benda xwediyê odeyê ye</p>`}
     <button class="back" id="lv" style="text-align:center">Derkeve</button>`;
   if (isHost()) { bindSegs(k => act("settings", {[k]: form[k]})); $("#ag").onclick = () => act("again"); }
