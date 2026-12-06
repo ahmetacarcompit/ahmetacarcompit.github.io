@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1630">
+<meta property="og:title" content="Bombeya Peyvan">
+<meta property="og:description" content="Berî ku bombe biteqe peyvekê binivîse! Lîstika peyvan bi Kurmancî.">
+<title>Bombeya Peyvan — Lîstikên Kurdî</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b1630; --bg2:#251d42; --panel:#2e2552; --line:#43387a;
+  --ink:#fff7e8; --mute:#b9b0d8; --gold:#ffc23d; --red:#ff4d5e; --green:#2fd38a; --blue:#4da3ff; --orange:#ff8a3d;
+  --card:#fff7e8; --cardInk:#2a1f45; --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);min-height:100dvh;
+  background:radial-gradient(1200px 600px at 50% -200px,#4a2c5e 0%,var(--bg) 60%) fixed,var(--bg)}
+button{font:inherit;cursor:pointer;border:0}
+input{font:inherit}
+.app{max-width:480px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+.hide{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:.3px;color:inherit;text-decoration:none}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--orange);color:var(--bg);display:grid;place-items:center;font-size:20px;transform:rotate(-8deg);box-shadow:0 4px 0 #c45a14}
+.iconbtn{background:var(--panel);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:18px;display:grid;place-items:center}
+.hero{text-align:center;padding:24px 0 14px}
+.hero h1{font-size:46px;line-height:1.02;margin:6px 0 0;font-weight:900;letter-spacing:1px}
+.hero h1 span{color:var(--orange)}
+.hero p{color:var(--mute);margin:10px 0 0;font-size:16px;line-height:1.45}
+.bigbomb{font-size:96px;line-height:1;display:inline-block;animation:wob 1.2s infinite}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.04)}}
+.btn{display:block;width:100%;padding:17px 18px;border-radius:18px;font-weight:700;font-size:18px;color:var(--bg);background:var(--gold);box-shadow:0 5px 0 #c98a00;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a00}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 #1a1433}
+.btn.green{background:var(--green);box-shadow:0 5px 0 #179a60}
+.btn.orange{background:var(--orange);box-shadow:0 5px 0 #c45a14}
+.btn:disabled{opacity:.45;pointer-events:none}
+.stack{display:grid;gap:14px}
+.panel{background:var(--panel);border-radius:var(--r);padding:18px;border:1px solid var(--line)}
+label.lb{display:block;font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:500;text-transform:uppercase;letter-spacing:.8px}
+.field{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);font-size:18px;outline:none}
+.field:focus{border-color:var(--gold)}
+.code-in{text-transform:uppercase;letter-spacing:10px;text-align:center;font-weight:900;font-size:30px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--bg2);padding:5px;border-radius:14px}
+.seg button{padding:12px 4px;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px}
+.seg button.on{background:var(--gold);color:var(--bg)}
+.hint{color:var(--mute);font-size:13px;margin-top:8px}
+.back{background:none;color:var(--mute);padding:8px 0;font-size:15px}
+.err{background:#ff4d5e22;border:1px solid var(--red);color:#ffd0d5;padding:12px 14px;border-radius:12px;font-size:14px}
+.codebox{text-align:center;padding:22px 16px}
+.codebox .k{color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.codebox .c{font-size:56px;font-weight:900;letter-spacing:12px;color:var(--orange);margin:6px 0 2px;padding-left:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.chip{background:var(--bg2);color:var(--mute);font-size:13px;padding:6px 10px;border-radius:99px}
+.slots{display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg2)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1b1630;flex:none}
+.slot .nm{font-weight:700;flex:1}
+.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:var(--line);color:var(--ink);font-weight:700}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.backtop{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--panel);color:var(--ink);border:2px solid var(--line);padding:10px 18px 10px 14px;border-radius:99px;font-weight:700;font-size:16px}
+.backtop span{color:var(--gold);font-size:20px;line-height:1}
+.center{text-align:center}.spacer{flex:1}.small{font-size:13px;color:var(--mute)}
+.guessbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 8px}
+.guessbox .big{font-size:28px;font-weight:900;margin:14px 0 6px}
+.guessbox p{color:var(--mute);margin:4px 0}
+
+/* lîstik */
+.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+.pl{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:99px;padding:4px 10px 4px 4px;font-size:13px;border:2px solid transparent;transition:transform .2s}
+.pl .av{width:26px;height:26px;font-size:12px}
+.pl.cur{border-color:var(--orange);transform:scale(1.08);background:#4a2f4a}
+.pl.out{opacity:.38;text-decoration:line-through}
+.pl .hp{letter-spacing:-2px;font-size:11px}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:18px 16px 16px;text-align:center;overflow:hidden}
+.who{font-size:15px;color:var(--mute);min-height:20px}
+.who b{color:var(--ink)}
+.bomb{font-size:78px;line-height:1;margin:6px 0 2px;display:inline-block;transform-origin:50% 60%}
+.bomb.t1{animation:sh 1s infinite}.bomb.t2{animation:sh .45s infinite}.bomb.t3{animation:sh .18s infinite}
+@keyframes sh{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) scale(1.06)}}
+.kit{display:inline-block;background:var(--card);color:var(--cardInk);font-weight:900;font-size:46px;letter-spacing:3px;padding:6px 26px;border-radius:18px;box-shadow:0 8px 0 #0004;margin:6px 0 4px;text-transform:uppercase;animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.fuse{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:14px 4px 0}
+.fuse i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:99px;transition:width .2s linear}
+.fuse.low i{background:var(--red)}
+.live{min-height:40px;margin-top:12px;font-size:26px;font-weight:700;letter-spacing:1px;word-break:break-all}
+.vote mark,.live mark{background:var(--gold);color:var(--bg);border-radius:6px;padding:0 2px}
+.live .cursor{display:inline-block;width:3px;height:26px;background:var(--ink);vertical-align:-4px;margin-left:2px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+.last{min-height:22px;font-size:14px;margin-top:6px;color:var(--mute)}
+.last .ok{color:var(--ink);font-weight:700}.last .no{color:var(--ink);font-weight:700;text-decoration:line-through}
+.shake{animation:shk .35s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.type{margin-top:12px}
+.type form{display:flex;gap:8px}
+.type input{flex:1;min-width:0;font-size:22px;font-weight:700;text-align:center;letter-spacing:1px}
+.type .btn{width:auto;padding:12px 18px}
+.keys{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.keys button{width:46px;height:42px;border-radius:12px;background:var(--panel);color:var(--ink);font-weight:900;font-size:19px;border:1px solid var(--line)}
+.keys button:active{background:var(--gold);color:var(--bg)}
+.boom{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1b1630f2;font-size:24px;font-weight:900;animation:fade .2s}
+.boom .e{font-size:96px;animation:pop .3s}
+@keyframes fade{from{opacity:0}}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:25;background:var(--orange);animation:fl .6s ease-out forwards}
+@keyframes fl{from{opacity:.6}to{opacity:0}}
+
+/* deng */
+.vote{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .15s}
+.vote .in{background:var(--bg2);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom));text-align:center;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.vote h3{margin:0;font-size:15px;color:var(--mute);font-weight:500}
+.vote .w{font-size:40px;font-weight:900;margin:8px 0 2px;word-break:break-all}
+.vote .near{color:var(--mute);font-size:15px}
+.vote .near b{color:var(--gold)}
+.vote .vb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.vote .vb .btn{font-size:22px}
+.vote .vb .btn.sel{outline:3px solid var(--ink);outline-offset:2px}
+.vote .cnt{display:flex;justify-content:center;gap:18px;margin-top:12px;font-size:15px;color:var(--mute)}
+.vote .cnt b{color:var(--ink);font-size:20px}
+.vote .tm{font-weight:900;font-size:22px;margin-top:10px;font-variant-numeric:tabular-nums}
+
+/* dawî */
+.list{display:grid;gap:6px}
+.li{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:10px 12px}
+.li .w{flex:1;font-weight:700}
+.crown{font-size:60px;animation:bob 1.6s infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:30;animation:fade .15s}
+.sheet .in{background:var(--bg2);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out;max-height:85dvh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:20px;text-align:center}
+.rules{color:var(--mute);line-height:1.55;font-size:15px;padding-left:20px}
+.rules b{color:var(--ink)}.rules li{margin-bottom:8px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:12px 20px;border-radius:99px;font-weight:700;z-index:40;box-shadow:0 10px 30px #0007;animation:drop .3s ease-out;max-width:92vw;text-align:center}
+.toast.ok{background:var(--green);color:#0d2a1d}
+.toast.boom{background:var(--orange);color:#1b1630;font-size:19px}
+.toast.info{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+@keyframes drop{from{transform:translate(-50%,-40px);opacity:0}}
+.credit{font-size:11px;color:var(--mute);text-align:center;margin-top:14px;opacity:.8}
+.credit a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="brand" href="../"><div class="logo">💣</div>Bombeya Peyvan</a>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="soundBtn" title="Deng">🔊</button>
+      <button class="iconbtn" id="rulesBtn" title="Rêzik">?</button>
+    </div>
+  </div>
+  <div id="view" class="stack" style="flex:1"></div>
+</div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+"use strict";
+const APP_URL = location.origin + location.pathname;
+const MAXP = 20, VOTE_MS = 10000, BREAK_MS = 1800;
+const COLORS = ["#f59e0b","#ef4444","#10b981","#3b82f6","#a855f7","#ec4899","#14b8a6","#eab308","#f97316","#8b5cf6",
+                "#22c55e","#06b6d4","#f43f5e","#84cc16","#d946ef","#0ea5e9","#fb923c","#a3e635","#c084fc","#facc15"];
+const BROKERS = window.TABU_BROKERS || ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const $ = s => document.querySelector(s);
+const view = $("#view");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k) { try { return sessionStorage.getItem(k) ?? localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch (e) {} }
+};
+let PID = store.get("bombe_pid");
+if (!PID) { PID = "p" + rid(4); store.set("bombe_pid", PID); }
+
+let DICT = null, BYLEN = null, KITS = null, ROOM = null, NET = null, sess = null, G = null, S = null;
+let offset = 0, lastHnow = 0, lastV = -1, lastGAt = 0, actN = 0, joinedAt = 0;
+let hostT = null, tickT = null, findT = null, lastEvent = null, lastBeepSec = -1, liveText = {pid: null, turn: null, text: ""};
+let status = "";
+const peersMap = {};
+let myPres = {};
+let sound = store.get("tabu_sound") !== "0";
+let form = {seconds: 10, lives: 3};
+
+/* ---------- deng ---------- */
+let actx = null;
+function beep(f = 660, d = .12, type = "sine", vol = .15) {
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d);
+    o.start(); o.stop(actx.currentTime + d);
+  } catch (e) {}
+}
+function boomSound() {
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const len = actx.sampleRate * .6, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    f.type = "lowpass"; f.frequency.value = 700; g.gain.value = .6;
+    s.buffer = buf; s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (e) {} };
+$("#soundBtn").onclick = () => { sound = !sound; store.set("tabu_sound", sound ? "1" : "0"); $("#soundBtn").textContent = sound ? "🔊" : "🔇"; if (sound) beep(880); };
+$("#soundBtn").textContent = sound ? "🔊" : "🔇";
+function toast(text, type = "info") {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "toast " + type; t.textContent = text;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2000);
+}
+
+/* ---------- peyv ---------- */
+const lower = s => String(s).replace(/I/g, "i").replace(/İ/g, "i").replace(/Î/g, "î").replace(/Ê/g, "ê").replace(/Û/g, "û")
+  .replace(/Ç/g, "ç").replace(/Ş/g, "ş").toLowerCase().replace(/ı/g, "i");
+const clean = s => lower(s).replace(/[^a-zçêîşû]/g, "").slice(0, 30);
+const flat = s => s.replace(/î/g, "i").replace(/ê/g, "e").replace(/û/g, "u").replace(/ç/g, "c").replace(/ş/g, "s");
+function levMax(a, b, k) {   // dûrahiya Levenshtein, heta k; ji k mezintir → k+1
+  if (Math.abs(a.length - b.length) > k) return k + 1;
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > k) return k + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const maxDist = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;
+function nearest(w, kit, used) {   // peyva ferhengê ya herî nêzîk (heman tîpa destpêkê û dirêjahî tê tercîhkirin)
+  const k = maxDist(w.length);
+  let best = null, bs = 1e9;
+  for (let L = Math.max(2, w.length - k); L <= w.length + k; L++) {
+    for (const d of (BYLEN[L] || [])) {
+      if (!d.includes(kit) || used.includes(d)) continue;
+      const x = levMax(w, d, k);
+      if (x > k) continue;
+      const sc = x * 10 + (flat(d[0]) === flat(w[0]) ? 0 : 3) + Math.abs(d.length - w.length);
+      if (sc < bs) { bs = sc; best = d; }
+    }
+  }
+  return best;
+}
+function checkWord(raw, kit, used) {
+  const w = clean(raw);
+  if (w.length < 2) return {res: "no", w, msg: "Pir kurt e"};
+  if (!flat(w).includes(flat(kit))) return {res: "no", w, msg: `«${kit}» tê de nîne`};
+  if (used.includes(w)) return {res: "no", w, msg: "Berê hat gotin"};
+  if (w.includes(kit) && DICT.has(w)) return {res: "ok", w};
+  const near = nearest(w, kit, used);
+  if (near) return {res: "vote", w, near};
+  return {res: "no", w, msg: "Di ferhengê de nîne"};
+}
+function pickKit(prev) {
+  const lv = ["hesan", "navin", "dijwar"][Math.floor(Math.random() * 3)], arr = KITS[lv];
+  let k; do { k = arr[Math.floor(Math.random() * arr.length)]; } while (k === prev && arr.length > 1);
+  return k;
+}
+
+/* =========================================================
+   MOTOR (tenê li cem xwediyê odeyê)
+   ========================================================= */
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gp = pid => G.players.find(p => p.id === pid);
+function gEvent(type, text, extra = {}) { G.event = {id: rid(3), type, text, ...extra}; }
+function online() {
+  const s = new Set([G.host]);
+  for (const [pid, p] of Object.entries(peersMap)) if (p) s.add(pid);
+  return s;
+}
+const aliveIds = () => G.order.filter(id => { const p = gp(id); return p && !p.out; });
+function gNewTurn(pid, pause = 0) {
+  G.cur = pid; G.kit = pickKit(G.kit); G.turnId = rid(3);
+  G.startAt = Date.now() + pause; G.endsAt = G.startAt + G.seconds * 1000;
+}
+function gPass(fromPid) {
+  const ord = G.order, i = ord.indexOf(fromPid);
+  for (let k = 1; k <= ord.length; k++) { const id = ord[(i + k) % ord.length], p = gp(id); if (p && !p.out) return gNewTurn(id); }
+}
+function gAccept(pid, w) {
+  const p = gp(pid);
+  G.used.push(w); p.words++; if (w.length > (p.best || "").length) p.best = w;
+  G.last = {id: rid(3), pid, w, res: "ok"};
+  gPass(pid);
+}
+function gStart() {
+  const on = online();
+  G.players = G.players.filter(p => on.has(p.id));
+  G.players.forEach(p => { p.spec = false; p.out = false; p.lives = G.lives; p.words = 0; p.best = ""; });
+  G.order = shuffle(G.players.map(p => p.id));
+  G.used = []; G.outs = []; G.last = null; G.vote = null; G.winner = null; G.kit = null;
+  G.phase = "play"; gEvent("start", "Lîstik dest pê kir!");
+  gNewTurn(G.order[0], 1200);
+}
+function gTick() {
+  if (!G) return;
+  const now = Date.now();
+  let ch = false;
+  if (G.phase === "play" && now >= G.endsAt) {
+    const p = gp(G.cur);
+    p.lives--; G.last = {id: rid(3), pid: p.id, res: "boom"};
+    if (p.lives <= 0) { p.out = true; G.outs.push(p.id); }
+    gEvent("boom", p.name, {pid: p.id, out: p.out});
+    const alive = aliveIds();
+    if (alive.length <= 1) { G.phase = "over"; G.winner = alive[0] || null; gEvent("over", "Lîstik qediya!"); }
+    else { const from = p.id; gPass(from); G.startAt = now + BREAK_MS; G.endsAt = G.startAt + G.seconds * 1000; }
+    ch = true;
+  } else if (G.phase === "vote") {
+    const v = G.vote, voters = [...online()].filter(id => id !== v.pid && gp(id));
+    const n = Object.keys(v.votes).length;
+    if (now >= v.endsAt || (voters.length && voters.every(id => id in v.votes)) || !voters.length) {
+      const yes = Object.values(v.votes).filter(Boolean).length, no = n - yes;
+      G.phase = "play"; G.vote = null;
+      if (!voters.length || yes > no) { gEvent("vok", v.w); gAccept(v.pid, v.w); }
+      else {
+        G.last = {id: rid(3), pid: v.pid, w: v.w, res: "no", msg: `Deng: ${yes} erê, ${no} na`};
+        G.startAt = now; G.endsAt = now + Math.max(G.pausedLeft, 3000);
+      }
+      ch = true;
+    }
+  }
+  if (ch) publish();
+}
+function gAct(pid, a) {
+  const isHost = pid === G.host, me = gp(pid), now = Date.now();
+  switch (a.type) {
+  case "start":
+    if (!isHost || !["lobby", "over"].includes(G.phase) || G.players.length < 2) return;
+    gStart(); return;
+  case "word": {
+    if (G.phase !== "play" || pid !== G.cur || now < G.startAt) return;
+    const r = checkWord(String(a.text || ""), G.kit, G.used);
+    if (r.res === "ok") { gEvent("ok", r.w); gAccept(pid, r.w); }
+    else if (r.res === "vote") {
+      G.phase = "vote"; G.pausedLeft = Math.max(0, G.endsAt - now);
+      G.vote = {id: rid(3), pid, w: r.w, near: r.near, endsAt: now + VOTE_MS, votes: {}};
+    } else G.last = {id: rid(3), pid, w: r.w, res: "no", msg: r.msg};
+    return;
+  }
+  case "vote":
+    if (G.phase !== "vote" || !me || pid === G.vote.pid || a.vid !== G.vote.id) return;
+    G.vote.votes[pid] = !!a.yes; return;
+  case "settings":
+    if (!isHost || !["lobby", "over"].includes(G.phase)) return;
+    if ([10, 15, 20].includes(+a.seconds)) G.seconds = +a.seconds;
+    if ([2, 3, 4].includes(+a.lives)) G.lives = +a.lives;
+    return;
+  }
+}
+function sendG() { if (NET && G) NET.pub("g", G, true); }
+function publish() {
+  if (!G) return;
+  G.v++; G.hnow = Date.now();
+  try { store.set("bombe_game_" + G.code, JSON.stringify(G)); } catch (e) {}
+  sendG(); receive(G, true);
+}
+function hostPeers() {
+  if (!G) return;
+  let changed = false;
+  for (const [pid, pr] of Object.entries(peersMap)) {
+    if (!pr || pr.code !== G.code) continue;
+    if (!gp(pid) && typeof pr.name === "string" && G.players.length < MAXP) {
+      let name = pr.name.replace(/[\x00-\x1F<>]/g, "").trim().slice(0, 16) || "Lîstikvan", base = name, k = 2;
+      while (G.players.some(x => x.name.toLowerCase() === name.toLowerCase())) name = base + " " + k++;
+      const used = G.players.map(x => x.color);
+      const spec = G.phase !== "lobby";
+      G.players.push({id: pid, name, color: COLORS.find(c => !used.includes(c)) || COLORS[0], lives: spec ? 0 : G.lives, out: spec, spec, words: 0, best: ""});
+      G.seen[pid] = pr.act && typeof pr.act.n === "number" ? pr.act.n : 0;
+      gEvent("join", name + " tevlî bû"); changed = true;
+    }
+    const a = pr.act;
+    if (a && typeof a.n === "number" && gp(pid) && a.n > (G.seen[pid] ?? 0)) {
+      G.seen[pid] = a.n;
+      const before = JSON.stringify(G);
+      gAct(pid, a);
+      if (JSON.stringify(G) !== before) changed = true;
+    }
+  }
+  if (G.phase === "lobby" && Date.now() - joinedAt > 4000) {
+    const gone = G.players.filter(p => p.id !== G.host && !peersMap[p.id]);
+    if (gone.length) { G.players = G.players.filter(p => p.id === G.host || peersMap[p.id]); gEvent("leave", gone.map(p => p.name).join(", ") + " derket"); changed = true; }
+  }
+  if (changed) publish();
+}
+
+/* =========================================================
+   GIRÊDAN (MQTT)
+   ========================================================= */
+function openNet(code) {
+  const base = "listikenkurdi/v1/bombe/" + code + "/";
+  const handlers = [], clients = [];
+  const onMsg = (topic, buf) => {
+    const sub = topic.slice(base.length);
+    let data = null;
+    try { data = buf && buf.length ? JSON.parse(new TextDecoder().decode(buf)) : null; } catch (e) { return; }
+    for (const [pat, fn] of handlers) if (pat.endsWith("+") ? sub.startsWith(pat.slice(0, -1)) : sub === pat) fn(sub, data);
+  };
+  const net = {
+    connected: () => clients.some(c => c.connected),
+    sub(pat, fn) { handlers.push([pat, fn]); clients.forEach(c => c.connected && c.subscribe(base + pat)); },
+    pub(sub, obj, retain) {
+      const payload = obj == null ? "" : JSON.stringify(obj);
+      clients.forEach(c => { try { c.publish(base + sub, payload, {retain: !!retain, qos: 0}); } catch (e) {} });
+    },
+    async waitUp(ms) { const t0 = Date.now(); while (!net.connected() && Date.now() - t0 < ms) await sleep(150); return net.connected(); },
+    end() { clients.forEach(c => { try { c.end(true); } catch (e) {} }); }
+  };
+  for (const url of BROKERS) {
+    try {
+      const c = mqtt.connect(url, {clientId: "bm_" + PID + "_" + rid(3), clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 8000,
+        will: {topic: base + "p/" + PID, payload: new Uint8Array(0), retain: true, qos: 0}});
+      c.on("connect", () => { for (const [pat] of handlers) c.subscribe(base + pat); if (net.onUp) net.onUp(); });
+      c.on("message", onMsg);
+      clients.push(c);
+    } catch (e) {}
+  }
+  return net;
+}
+function presence(patch) { Object.assign(myPres, patch); if (NET) NET.pub("p/" + PID, myPres, true); }
+async function joinRoom(code) {
+  if (NET) { try { NET.end(); } catch (e) {} }
+  for (const k in peersMap) delete peersMap[k];
+  NET = openNet(code); joinedAt = Date.now();
+  if (sess.host) NET.sub("p/+", (sub, data) => { const pid = sub.slice(2); if (pid === PID) return; peersMap[pid] = data; hostPeers(); });
+  else NET.sub("g", (sub, g) => onHostState(g));
+  NET.sub("t", (sub, m) => onTyping(m));
+  NET.onUp = () => { if (sess && !sess.host) presence({}); if (sess && sess.host) sendG(); };
+  if (!await NET.waitUp(12000)) throw new Error("Girêdana înternetê çênebû. Dîsa biceribîne.");
+  myPres = {pid: PID, name: sess.name, code, act: null};
+  if (!sess.host) presence({});
+}
+function onHostState(g) {
+  if (!g || g.code !== sess.code) return;
+  lastGAt = Date.now();
+  if (g.hnow !== lastHnow) { lastHnow = g.hnow; offset = g.hnow - Date.now(); }
+  if (g.v === lastV && status !== "nohost") return;
+  receive(g, false);
+}
+setInterval(() => {
+  if (!sess || sess.host || !S) return;
+  if (Date.now() - lastGAt > 14000 && status !== "nohost") { status = "nohost"; render(); }
+}, 2000);
+function receive(g, local) {
+  if (local) offset = 0;
+  lastV = g.v;
+  if (!g.players.some(p => p.id === PID)) { status = g.players.length >= MAXP ? "full" : "finding"; S = null; renderWaiting(); return; }
+  if (status) { status = ""; S = null; }
+  apply({...g, me: PID});
+}
+const serverNow = () => Date.now() + offset;
+function act(type, data = {}) {
+  if (!S) return;
+  if (sess.host) { gAct(PID, {type, ...data}); publish(); }
+  else if (NET) { actN = Math.max(actN + 1, Date.now() % 1e9); presence({act: {n: actN, type, ...data}}); }
+}
+let typT = 0;
+function sendTyping(text) {
+  const now = Date.now(); if (now - typT < 90 && text) return; typT = now;
+  if (NET && S) NET.pub("t", {pid: PID, turn: S.turnId, text: text.slice(0, 30)}, false);
+}
+function onTyping(m) {
+  if (!m || !S || m.pid === S.me || m.pid !== S.cur || m.turn !== S.turnId) return;
+  liveText = {pid: m.pid, turn: m.turn, text: String(m.text || "").slice(0, 30)};
+  drawLive();
+}
+
+/* =========================================================
+   NÎŞANDAN
+   ========================================================= */
+const P = id => S.players.find(p => p.id === id) || {name: "?", color: "#888", lives: 0};
+const isHost = () => S.me === S.host;
+const initial = n => esc((n || "?").trim().charAt(0).toUpperCase());
+const avatar = (p, size = 36) => `<div class="av" style="background:${esc(p.color)};width:${size}px;height:${size}px">${initial(p.name)}</div>`;
+const hearts = p => "❤️".repeat(Math.max(0, p.lives)) + "🖤".repeat(Math.max(0, S.lives - Math.max(0, p.lives)));
+function showErr(m) { const el = $("#err"); if (el) el.innerHTML = `<div class="err">${esc(m)}</div>`; }
+function seg(name, opts, cur) {
+  return `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${String(v) === String(cur) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+}
+function bindSegs(onChange) {
+  view.querySelectorAll("[data-seg]").forEach(s => s.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    s.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    const k = s.dataset.seg; form[k] = +b.dataset.v;
+    onChange && onChange(k); beep(600, .04);
+  });
+}
+
+let lastLastId = null, lastVoteId = null, myVote = null;
+function apply(st) {
+  const old = S; S = st;
+  if (S.event && S.event.id !== lastEvent) {
+    if (lastEvent !== null) {
+      const e = S.event;
+      if (e.type === "boom") {
+        boomSound(); buzz(e.pid === S.me ? [120, 60, 220] : 80);
+        const f = document.createElement("div"); f.className = "flash"; document.body.appendChild(f); setTimeout(() => f.remove(), 700);
+        toast(e.out ? `💥 ${e.text} derket!` : `💥 Bombe li ${e.text} teqiya!`, "boom");
+      }
+      else if (e.type === "ok" || e.type === "vok") { beep(880, .08); setTimeout(() => beep(1320, .1), 70); }
+      else if (e.type === "join" || e.type === "leave") { toast(e.text, "info"); beep(700, .08); }
+      else if (e.type === "start") { beep(523, .12); setTimeout(() => beep(784, .2), 120); }
+    }
+    lastEvent = S.event.id;
+  }
+  if (S.turnId !== liveText.turn) liveText = {pid: S.cur, turn: S.turnId, text: ""};
+  const inGame = p => p === "play" || p === "vote";
+  if (old && inGame(old.phase) && inGame(S.phase) && $("#stage")) { updatePlay(old); return; }
+  render();
+}
+function render() {
+  clearInterval(tickT);
+  document.querySelectorAll(".vote").forEach(v => v.remove());
+  if (!sess) return renderHome();
+  if (!S) return renderWaiting();
+  ({lobby: renderLobby, play: renderPlay, vote: renderPlay, over: renderOver}[S.phase] || renderHome)();
+  if (status === "nohost") {
+    const b = document.createElement("div"); b.className = "err"; b.style.marginTop = "6px";
+    b.textContent = "Xwediyê odeyê niha ne li vir e. Gava vegere, lîstik dewam dike.";
+    view.prepend(b);
+  }
+}
+function renderHome() {
+  view.innerHTML = `
+    <div class="hero">
+      <div class="bigbomb">💣</div>
+      <h1>BOMBEYA<br><span>PEYVAN</span></h1>
+      <p>Kiteyek tê — berî ku bombe biteqe peyvekê binivîse ku ew kite tê de be!</p>
+    </div>
+    <div class="spacer"></div>
+    <div id="err"></div>
+    <div class="stack">
+      <button class="btn orange" id="goCreate">✨ Odeyek nû çêke</button>
+      <button class="btn ghost" id="goJoin">🔑 Tevlî odeyê bibe</button>
+    </div>
+    <p class="center small">2 heta 20 heval · her kes li ser telefona xwe</p>
+    <p class="credit">Peyv: <a href="https://kurdish-tech.github.io/ferheng/" target="_blank" rel="noopener">Ferhenga Kurdish Tech</a> / Wîkîferheng · CC BY-SA 4.0</p>`;
+  $("#goCreate").onclick = renderCreate; $("#goJoin").onclick = () => renderJoin();
+  if (ROOM === false) showErr("Pergala lîstikê nehat barkirin. Girêdana înternetê kontrol bike.");
+}
+async function ready(needDict) {
+  for (let i = 0; i < 120 && (ROOM === null || !KITS || (needDict && !DICT)); i++) await sleep(250);
+  if (!KITS || (needDict && !DICT)) throw new Error("Ferheng nehat barkirin. Girêdana înternetê kontrol bike.");
+  if (!ROOM) throw new Error("Pergala lîstikê nehat barkirin. Girêdana înternetê kontrol bike.");
+}
+function renderCreate() {
+  view.innerHTML = `
+    <button class="backtop" id="back"><span>←</span> Vegere</button>
+    <h2 style="margin:0 0 4px">Odeyek nû</h2>
+    <div class="panel stack">
+      <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Rojda" value="${esc(store.get("tabu_name") || "")}"></div>
+      <div><label class="lb">Dema bombeyê (her dor)</label>${seg("seconds", [[10, "10 ç"], [15, "15 ç"], [20, "20 ç"]], form.seconds)}</div>
+      <div><label class="lb">Can</label>${seg("lives", [[2, "❤️❤️"], [3, "❤️❤️❤️"], [4, "❤️×4"]], form.lives)}</div>
+    </div>
+    <div id="err"></div>
+    <button class="btn orange" id="mk">Odeyê çêke →</button>`;
+  bindSegs();
+  $("#back").onclick = renderHome;
+  $("#mk").onclick = async () => {
+    const name = $("#nm").value.replace(/[<>]/g, "").trim().slice(0, 16);
+    if (!name) { $("#nm").focus(); return showErr("Navê xwe binivîse."); }
+    store.set("tabu_name", name);
+    $("#mk").disabled = true; $("#mk").textContent = "Ferheng tê barkirin…";
+    try {
+      await ready(true);
+      const L = "ABCDEFGHJKLMNPRSTUVWXYZ";
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => L[b % L.length]).join("");
+      sess = {code, name, host: true}; store.set("bombe_sess", JSON.stringify(sess));
+      G = {code, v: 0, host: PID, seconds: form.seconds, lives: form.lives, phase: "lobby",
+           players: [{id: PID, name, color: COLORS[0], lives: form.lives, out: false, spec: false, words: 0, best: ""}],
+           order: [], cur: null, kit: null, turnId: null, startAt: 0, endsAt: 0, pausedLeft: 0,
+           used: [], outs: [], last: null, vote: null, winner: null, event: null, hnow: 0, seen: {}};
+      lastEvent = "";
+      await joinRoom(code); startHostLoop(); publish();
+    } catch (e) { sess = null; G = null; showErr(e.message); $("#mk").disabled = false; $("#mk").textContent = "Odeyê çêke →"; }
+  };
+}
+function startHostLoop() {
+  clearInterval(hostT);
+  hostT = setInterval(() => { gTick(); if (G && Date.now() - G.hnow > 4000) { G.hnow = Date.now(); sendG(); } }, 150);
+}
+function renderJoin(prefill = "") {
+  view.innerHTML = `
+    <button class="backtop" id="back"><span>←</span> Vegere</button>
+    <h2 style="margin:0 0 4px">Tevlî odeyê bibe</h2>
+    <div class="panel stack">
+      <div><label class="lb" for="cd">Koda odeyê</label><input class="field code-in" id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" value="${esc(prefill)}"></div>
+      <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Baran" value="${esc(store.get("tabu_name") || "")}"></div>
+    </div>
+    <div id="err"></div>
+    <button class="btn orange" id="jn">Tevlî bibe →</button>`;
+  $("#back").onclick = renderHome;
+  $("#cd").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
+  $("#jn").onclick = async () => {
+    const code = $("#cd").value.trim(), name = $("#nm").value.replace(/[<>]/g, "").trim().slice(0, 16);
+    if (code.length !== 4) return showErr("Koda odeyê 4 tîp e.");
+    if (!name) return showErr("Navê xwe binivîse.");
+    store.set("tabu_name", name);
+    $("#jn").disabled = true;
+    try {
+      await ready(false);
+      sess = {code, name, host: false}; store.set("bombe_sess", JSON.stringify(sess));
+      status = "finding"; S = null; lastEvent = null; lastV = -1;
+      await joinRoom(code); renderWaiting();
+    } catch (e) { sess = null; showErr(e.message); $("#jn").disabled = false; }
+  };
+}
+function renderWaiting() {
+  clearTimeout(findT);
+  const msg = {full: ["😕", "Ode tije ye", `Herî zêde ${MAXP} kes dikarin bilîzin.`],
+               nohost: ["🔌", "Ode nehat dîtin", "Kod rast e? Xwediyê odeyê divê rûpelê vekirî bihêle."]}[status] || ["🔎", "Li odeyê digere", ""];
+  view.innerHTML = `
+    <div class="guessbox">
+      <div style="font-size:56px">${msg[0]}</div>
+      <div class="big ${status === "finding" ? "dots" : ""}">${msg[1]}</div>
+      <p>Koda odeyê: <b style="color:var(--gold);letter-spacing:3px">${esc(sess ? sess.code : "")}</b></p>
+      <p style="max-width:300px">${msg[2]}</p>
+    </div>
+    <button class="btn ghost" id="cx">← Vegere</button>`;
+  $("#cx").onclick = leaveAll;
+  if (status === "finding") findT = setTimeout(() => { if (!S && status === "finding") { status = "nohost"; renderWaiting(); } }, 9000);
+}
+async function leaveAll() {
+  clearInterval(hostT); clearTimeout(findT);
+  if (sess && sess.host && G) store.del("bombe_game_" + G.code);
+  try { if (NET) { NET.pub("p/" + PID, null, true); if (sess && sess.host) NET.pub("g", null, true); setTimeout((n => () => n.end())(NET), 400); } } catch (e) {}
+  NET = null; myPres = {}; G = null; S = null; sess = null; status = ""; store.del("bombe_sess");
+  document.querySelectorAll(".vote").forEach(v => v.remove());
+  renderHome();
+}
+function shareText() { return `${P(S.me).name} te vedixwîne Bombeya Peyvan! 💣\nKoda odeyê: ${S.code}\n${APP_URL}#${S.code}`; }
+async function share() {
+  if (navigator.share) { try { await navigator.share({title: "Bombeya Peyvan", text: shareText()}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(shareText()); toast("Hate kopîkirin — niha parve bike ✓", "info"); } catch (e) { toast("Kod: " + S.code, "info"); }
+}
+function renderLobby() {
+  const n = S.players.length;
+  view.innerHTML = `
+    <div class="panel codebox">
+      <div class="k">Koda odeyê</div>
+      <div class="c">${esc(S.code)}</div>
+      <div class="small">Vê kodê bide hevalên xwe</div>
+      <div class="chips"><span class="chip">💣 ${S.seconds} çirke</span><span class="chip">${"❤️".repeat(S.lives)}</span><span class="chip">🗳️ Deng: 10 çirke</span></div>
+    </div>
+    <button class="btn ghost" id="shr">📤 Parve bike</button>
+    <div><label class="lb">Lîstikvan (${n}/${MAXP})</label><div class="slots">${S.players.map(p => `<div class="slot">${avatar(p)}<div class="nm">${esc(p.name)}${p.id === S.me ? ' <span class="small">(tu)</span>' : ""}</div>${p.id === S.host ? '<span class="tag">👑 Xwedî</span>' : ""}</div>`).join("")}</div></div>
+    <div class="spacer"></div>
+    ${isHost() ? `<button class="btn orange" id="st" ${n >= 2 ? "" : "disabled"}>${n >= 2 ? "▶ Lîstikê dest pê bike" : "Herî kêm 2 kes divê…"}</button>
+                  <p class="center small">Heta ku lîstik biqede vê rûpelê vekirî bihêle.</p>`
+               : `<p class="center small dots">Li benda xwediyê odeyê ye ku dest pê bike</p>`}
+    <button class="back center" id="lv">Ji odeyê derkeve</button>`;
+  $("#shr").onclick = share;
+  if ($("#st")) $("#st").onclick = () => act("start");
+  $("#lv").onclick = leaveAll;
+}
+function playersHTML() {
+  return S.order.map(id => { const p = P(id); return `<div class="pl ${id === S.cur ? "cur" : ""} ${p.out ? "out" : ""}">${avatar(p, 26)}${esc(p.name)}${id === S.me ? " (tu)" : ""} <span class="hp">${p.out ? "💀" : hearts(p)}</span></div>`; }).join("")
+    + S.players.filter(p => p.spec).map(p => `<div class="pl out">${avatar(p, 26)}${esc(p.name)} 👀</div>`).join("");
+}
+function lastHTML() {
+  const l = S.last; if (!l) return "";
+  const n = esc(P(l.pid).name);
+  if (l.res === "ok") return `${n}: <span class="ok">${esc(l.w)} ✓</span>`;
+  if (l.res === "boom") return `💥 Bombe li ${n} teqiya`;
+  return `${n}: <span class="no">${esc(l.w)} ✕</span> — ${esc(l.msg)}`;
+}
+function hl(text) {
+  const t = esc(text); if (!S.kit) return t;
+  const i = flat(lower(text)).indexOf(flat(S.kit));
+  if (i < 0) return t;
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + S.kit.length)) + "</mark>" + esc(text.slice(i + S.kit.length));
+}
+function drawLive() {
+  const el = $("#live"); if (!el || !S) return;
+  if (S.cur === S.me) { el.innerHTML = ""; return; }
+  const txt = liveText.turn === S.turnId ? liveText.text : "";
+  el.innerHTML = hl(txt) + '<span class="cursor"></span>';
+}
+function renderPlay() {
+  const meP = P(S.me), myTurn = S.cur === S.me, iAmOut = meP.out;
+  view.innerHTML = `
+    <div class="players" id="pls">${playersHTML()}</div>
+    <div class="stage" id="stage">
+      <div class="who" id="who"></div>
+      <div class="bomb" id="bomb">💣</div><br>
+      <div class="kit" id="kit">${esc(S.kit || "")}</div>
+      <div class="fuse" id="fuse"><i id="fuseI"></i></div>
+      <div class="live" id="live"></div>
+      <div class="last" id="last">${lastHTML()}</div>
+      <div class="boom hide" id="boom"><div class="e">💥</div><div id="boomT"></div></div>
+    </div>
+    <div class="type ${myTurn ? "" : "hide"}" id="type">
+      <form id="wf"><input class="field" id="wi" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Peyvekê binivîse…"><button class="btn orange">↵</button></form>
+      <div class="keys">${["ç", "ê", "î", "ş", "û"].map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
+    </div>
+    <p class="center small" id="note">${iAmOut ? (meP.spec ? "Tu temaşe dikî 👀 — lîstika din tu jî tevlî dibî." : "Tu derketî 💀 — lê dîsa jî dikarî deng bidî.") : ""}</p>
+    <p class="center small">Peyvên hatine gotin: <b id="usedN">${S.used.length}</b></p>
+    <button class="back center" id="lv">Derkeve</button>`;
+  const wi = $("#wi");
+  $("#wf").onsubmit = e => {
+    e.preventDefault();
+    const v = wi.value.trim(); if (!v || S.cur !== S.me || S.phase !== "play") return;
+    act("word", {text: v}); sendTyping(v);
+  };
+  wi.oninput = () => sendTyping(wi.value);
+  view.querySelectorAll("[data-k]").forEach(b => {
+    b.onpointerdown = e => e.preventDefault();
+    b.onclick = () => { const s = wi.selectionStart ?? wi.value.length, en = wi.selectionEnd ?? s; wi.value = wi.value.slice(0, s) + b.dataset.k + wi.value.slice(en); wi.setSelectionRange(s + 1, s + 1); wi.focus(); sendTyping(wi.value); };
+  });
+  $("#lv").onclick = leaveAll;
+  lastLastId = S.last ? S.last.id : null;
+  updatePlay(null, true);
+  if (myTurn) setTimeout(() => wi.focus(), 50);
+  startClock();
+}
+function updatePlay(old, first = false) {
+  const myTurn = S.cur === S.me, cp = P(S.cur);
+  $("#pls").innerHTML = playersHTML();
+  $("#who").innerHTML = myTurn ? "<b>Dora te ye!</b> Peyvekê bi vê kiteyê binivîse" : `Dora <b>${esc(cp.name)}</b> ye`;
+  $("#usedN").textContent = S.used.length;
+  const turnChanged = old && old.turnId !== S.turnId;
+  if (turnChanged || first) {
+    const k = $("#kit"); k.textContent = S.kit || ""; k.style.animation = "none"; void k.offsetWidth; k.style.animation = "";
+    const t = $("#type"), wi = $("#wi");
+    t.classList.toggle("hide", !myTurn);
+    if (turnChanged) { wi.value = ""; if (myTurn) { setTimeout(() => wi.focus(), 30); beep(990, .07); buzz(40); } }
+  }
+  if (S.last && S.last.id !== lastLastId) {
+    lastLastId = S.last.id;
+    const el = $("#last"); el.innerHTML = lastHTML();
+    if (S.last.res === "no") { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if (S.last.pid === S.me) { beep(220, .18, "square", .08); buzz(60); const wi = $("#wi"); wi.select(); } }
+    if (S.last.res === "boom") showBoom(S.last.pid);
+  }
+  drawLive();
+  renderVote();
+}
+function showBoom(pid) {
+  const b = $("#boom"); if (!b) return;
+  const p = P(pid);
+  $("#boomT").textContent = p.out ? `${p.name} derket!` : `${p.name} canek winda kir`;
+  b.classList.remove("hide"); setTimeout(() => b.classList.add("hide"), BREAK_MS - 200);
+}
+function startClock() {
+  clearInterval(tickT);
+  const upd = () => {
+    if (!S || !$("#fuseI")) return;
+    const total = S.seconds * 1000, now = serverNow();
+    const left = S.phase === "vote" ? S.pausedLeft : Math.max(0, S.endsAt - Math.max(now, S.startAt));
+    const frac = Math.min(1, left / total);
+    $("#fuseI").style.width = (frac * 100) + "%";
+    $("#fuse").classList.toggle("low", frac < .3);
+    const b = $("#bomb");
+    b.className = "bomb " + (S.phase === "vote" ? "" : frac < .25 ? "t3" : frac < .55 ? "t2" : "t1");
+    const sec = Math.ceil(left / 1000);
+    if (S.phase === "play" && now >= S.startAt && sec <= 3 && sec > 0 && sec !== lastBeepSec) { lastBeepSec = sec; beep(sec === 1 ? 1100 : 820, .06); }
+    const vt = $("#vtm"); if (vt && S.vote) vt.textContent = Math.max(0, Math.ceil((S.vote.endsAt - now) / 1000)) + " ç";
+  };
+  upd(); tickT = setInterval(upd, 120);
+}
+function renderVote() {
+  const v = S.phase === "vote" ? S.vote : null;
+  let box = document.querySelector(".vote");
+  if (!v) { if (box) box.remove(); lastVoteId = null; return; }
+  if (v.id !== lastVoteId) { lastVoteId = v.id; myVote = null; if (box) box.remove(); box = null; beep(660, .1); setTimeout(() => beep(660, .1), 160); buzz(50); }
+  const mine = v.pid === S.me, w = P(v.pid);
+  const yes = Object.values(v.votes).filter(Boolean).length, no = Object.values(v.votes).length - yes;
+  if (myVote === null && S.me in v.votes) myVote = v.votes[S.me];
+  const html = `<div class="in">
+      <h3>${mine ? "Peyva te li ber dengan e" : `${esc(w.name)} nivîsî — qebûl e?`}</h3>
+      <div class="w">${hl(v.w)}</div>
+      <div class="near">Di ferhengê de: <b>${esc(v.near)}</b></div>
+      ${mine ? `<p class="small" style="margin-top:14px">Hevalên te deng didin… bombe sekiniye ⏸️</p>`
+             : `<div class="vb"><button class="btn green ${myVote === true ? "sel" : ""}" data-y="1">👍 Erê</button><button class="btn ghost ${myVote === false ? "sel" : ""}" data-y="0">👎 Na</button></div>`}
+      <div class="cnt"><span>👍 <b>${yes}</b></span><span>👎 <b>${no}</b></span></div>
+      <div class="tm" id="vtm"></div>
+    </div>`;
+  if (!box) { box = document.createElement("div"); box.className = "vote"; document.body.appendChild(box); }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { myVote = b.dataset.y === "1"; act("vote", {vid: v.id, yes: myVote}); renderVote(); beep(700, .05); });
+}
+function renderOver() {
+  const win = S.winner ? P(S.winner) : null;
+  const ranked = [...S.order].filter(id => id !== S.winner).sort((a, b) => S.outs.indexOf(b) - S.outs.indexOf(a));
+  if (win) ranked.unshift(win.id);
+  const all = S.order.map(P), mostW = [...all].sort((a, b) => b.words - a.words)[0], longW = [...all].sort((a, b) => (b.best || "").length - (a.best || "").length)[0];
+  view.innerHTML = `
+    <div class="center" style="margin-top:10px">
+      <div class="crown">👑</div>
+      <h2 style="margin:4px 0 0;font-size:30px">${win ? esc(win.name) + " bi ser ket!" : "Lîstik qediya"}</h2>
+      <p class="small">Di vê lîstikê de ${S.used.length} peyv hatin gotin 💣</p>
+    </div>
+    <div class="list">${ranked.map((id, i) => { const p = P(id); return `<div class="li"><b style="width:22px">${i + 1}.</b>${avatar(p, 30)}<span class="w">${esc(p.name)}${id === S.me ? ' <span class="small">(tu)</span>' : ""}</span><span class="small">${p.words} peyv</span></div>`; }).join("")}</div>
+    <div class="panel" style="padding:14px">
+      ${mostW && mostW.words ? `<div>📝 Herî zêde peyv: <b>${esc(mostW.name)}</b> (${mostW.words})</div>` : ""}
+      ${longW && longW.best ? `<div style="margin-top:6px">📏 Peyva herî dirêj: <b>${esc(longW.best)}</b> — ${esc(longW.name)}</div>` : ""}
+    </div>
+    ${isHost() ? `<div class="panel stack">
+        <div><label class="lb">Dema bombeyê</label>${seg("seconds", [[10, "10 ç"], [15, "15 ç"], [20, "20 ç"]], S.seconds)}</div>
+        <div><label class="lb">Can</label>${seg("lives", [[2, "❤️❤️"], [3, "❤️❤️❤️"], [4, "❤️×4"]], S.lives)}</div>
+      </div><button class="btn orange" id="ag">🔁 Dîsa bilîze</button>` : `<p class="center small dots">Li benda xwediyê odeyê ye</p>`}
+    <button class="btn ghost" id="shr">📤 Hevalên nû vexwîne</button>
+    <button class="back center" id="lv">Derkeve</button>`;
+  if (isHost()) { bindSegs(k => act("settings", {[k]: form[k]})); $("#ag").onclick = () => act("start"); }
+  $("#shr").onclick = share;
+  $("#lv").onclick = leaveAll;
+}
+$("#rulesBtn").onclick = () => {
+  const sh = document.createElement("div"); sh.className = "sheet";
+  sh.innerHTML = `<div class="in"><h3>Rêzikên Bombeya Peyvan</h3><ol class="rules">
+    <li>Bombe di destê kesekî de ye 💣 û <b>kiteyek</b> tê nîşandan, mînak <b>AR</b>.</li>
+    <li>Peyvekê binivîse ku ew kite tê de be: <b>bar</b>an, <b>ar</b>ê, kev<b>ar</b>…</li>
+    <li>Peyv di ferhengê de hebe → bombe derbasî kesê din dibe.</li>
+    <li>Peyv di ferhengê de tune, lê ji peyveke ferhengê tenê <b>1–3 tîpan</b> cuda ye → <b>deng</b> tê dayîn (10 çirke). Piranî «erê» bibêjin, tê qebûlkirin.</li>
+    <li>Bombe di destê te de biteqe → <b>canek</b> diçe. Can xilas bûn → tu derdikevî.</li>
+    <li>Peyvek di lîstikekê de tenê carekê tê gotin. Kesê dawî yê dimîne bi ser dikeve 👑</li>
+  </ol><button class="btn" data-x>Min fêm kir</button></div>`;
+  sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.remove(); };
+  document.body.appendChild(sh);
+};
+
+/* ---------- destpêk ---------- */
+fetch("kite.json").then(r => r.json()).then(j => { KITS = j; }).catch(() => {});
+fetch("peyv.txt").then(r => r.text()).then(t => {
+  const arr = t.split("\n").filter(Boolean);
+  DICT = new Set(arr); BYLEN = [];
+  for (const w of arr) (BYLEN[w.length] || (BYLEN[w.length] = [])).push(w);
+}).catch(() => {});
+renderHome();
+(async () => {
+  for (let i = 0; i < 40 && typeof mqtt === "undefined"; i++) await sleep(250);
+  ROOM = typeof mqtt !== "undefined";
+  if (!sess && !document.querySelector("#nm")) renderHome();
+  if (!ROOM) return;
+  const hash = (location.hash || "").replace("#", "").toUpperCase();
+  let saved = null;
+  try { saved = JSON.parse(store.get("bombe_sess") || "null"); } catch (e) {}
+  if (saved && saved.code && (!/^[A-Z]{4}$/.test(hash) || hash === saved.code)) {
+    sess = saved;
+    if (sess.host) {
+      try { G = JSON.parse(store.get("bombe_game_" + sess.code) || "null"); } catch (e) { G = null; }
+      if (!G) { sess = null; store.del("bombe_sess"); renderHome(); return; }
+      try { await ready(true); } catch (e) { sess = null; renderHome(); return; }
+      lastEvent = G.event ? G.event.id : "";
+      try { await joinRoom(sess.code); startHostLoop(); publish(); } catch (e) { sess = null; renderHome(); }
+    } else {
+      status = "finding";
+      try { await joinRoom(sess.code); renderWaiting(); } catch (e) { sess = null; renderHome(); }
+    }
+    return;
+  }
+  if (/^[A-Z]{4}$/.test(hash)) renderJoin(hash);
+})();
+}
+</script>
+</body>
+</html>
