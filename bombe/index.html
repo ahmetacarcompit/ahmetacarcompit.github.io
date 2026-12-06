@@ -184,7 +184,7 @@ let status = "";
 const peersMap = {};
 let myPres = {};
 let sound = store.get("tabu_sound") !== "0";
-let form = {seconds: 10, lives: 3};
+let form = {seconds: 30, lives: 3};
 
 /* ---------- deng ---------- */
 let actx = null;
@@ -355,7 +355,7 @@ function gAct(pid, a) {
     G.vote.votes[pid] = !!a.yes; return;
   case "settings":
     if (!isHost || !["lobby", "over"].includes(G.phase)) return;
-    if ([10, 15, 20].includes(+a.seconds)) G.seconds = +a.seconds;
+    if ([20, 30, 45].includes(+a.seconds)) G.seconds = +a.seconds;
     if ([2, 3, 4].includes(+a.lives)) G.lives = +a.lives;
     return;
   }
@@ -561,7 +561,7 @@ function renderCreate() {
     <h2 style="margin:0 0 4px">Odeyek nû</h2>
     <div class="panel stack">
       <div><label class="lb" for="nm">Navê te</label><input class="field" id="nm" maxlength="16" placeholder="Mînak: Rojda" value="${esc(store.get("tabu_name") || "")}"></div>
-      <div><label class="lb">Dema bombeyê (her dor)</label>${seg("seconds", [[10, "10 ç"], [15, "15 ç"], [20, "20 ç"]], form.seconds)}</div>
+      <div><label class="lb">Dema bombeyê (her dor)</label>${seg("seconds", [[20, "20 ç"], [30, "30 ç"], [45, "45 ç"]], form.seconds)}</div>
       <div><label class="lb">Can</label>${seg("lives", [[2, "❤️❤️"], [3, "❤️❤️❤️"], [4, "❤️×4"]], form.lives)}</div>
     </div>
     <div id="err"></div>
@@ -807,7 +807,7 @@ function renderOver() {
       ${longW && longW.best ? `<div style="margin-top:6px">📏 Peyva herî dirêj: <b>${esc(longW.best)}</b> — ${esc(longW.name)}</div>` : ""}
     </div>
     ${isHost() ? `<div class="panel stack">
-        <div><label class="lb">Dema bombeyê</label>${seg("seconds", [[10, "10 ç"], [15, "15 ç"], [20, "20 ç"]], S.seconds)}</div>
+        <div><label class="lb">Dema bombeyê</label>${seg("seconds", [[20, "20 ç"], [30, "30 ç"], [45, "45 ç"]], S.seconds)}</div>
         <div><label class="lb">Can</label>${seg("lives", [[2, "❤️❤️"], [3, "❤️❤️❤️"], [4, "❤️×4"]], S.lives)}</div>
       </div><button class="btn orange" id="ag">🔁 Dîsa bilîze</button>` : `<p class="center small dots">Li benda xwediyê odeyê ye</p>`}
     <button class="btn ghost" id="shr">📤 Hevalên nû vexwîne</button>
