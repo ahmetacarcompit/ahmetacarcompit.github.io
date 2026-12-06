@@ -264,7 +264,8 @@ function checkWord(raw, kit, used) {
   return {res: "no", w, msg: "Di ferhengê de nîne"};
 }
 function pickKit(prev) {
-  const lv = ["hesan", "navin", "dijwar"][Math.floor(Math.random() * 3)], arr = KITS[lv];
+  const r = Math.random() * 13;   // îhtîmal: 10 hêsan · 2 navîn · 1 dijwar
+  const lv = r < 10 ? "hesan" : r < 12 ? "navin" : "dijwar", arr = KITS[lv];
   let k; do { k = arr[Math.floor(Math.random() * arr.length)]; } while (k === prev && arr.length > 1);
   return k;
 }
